@@ -1,12 +1,9 @@
 name: Build and deploy
 
-# Production (realm-bits/realm-bits.github.io) deploys only from a manual run with "deploy" ticked.
-# The staging mirror (realm-bits/realm-staging) deploys on every push to its main branch.
-
 on:
   pull_request:
   push:
-    branches: [main, testing]
+    branches: [main]
   workflow_dispatch:
     inputs:
       deploy:
@@ -42,13 +39,13 @@ jobs:
         run: npm run build
 
       - name: Upload Pages artifact
-        if: (github.event_name == 'workflow_dispatch' && inputs.deploy) || (github.event_name == 'push' && github.repository == 'realm-bits/realm-staging')
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
-    if: (github.event_name == 'workflow_dispatch' && inputs.deploy) || (github.event_name == 'push' && github.repository == 'realm-bits/realm-staging')
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy
     needs: build
     runs-on: ubuntu-latest
     permissions:

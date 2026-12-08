@@ -1,14 +1,8 @@
 import { ArrowRight } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { labMetadata, publications, researchPillars } from '@/data/realmData'
-import { assetUrl, principalInvestigator } from '@/lib/realm'
+import { principalInvestigator } from '@/lib/realm'
 import { cn } from '@/lib/utils'
-
-/**
- * Landing-page background photo. Drop a high-resolution image (≈2000px+ wide, WebP or JPEG)
- * at public/images/bits-pilani-clock-tower.webp — no code change needed.
- */
-const HERO_BACKGROUND = assetUrl('images/bits-pilani-clock-tower.webp')
 
 const [acronymLead, ...nameRest] = labMetadata.name
   .replace(/^.*\((.*)\)$/, '$1')
@@ -31,15 +25,7 @@ const stats = [
 
 export function Hero() {
   return (
-    <section id="top" className="relative isolate overflow-hidden bg-hero text-hero-foreground">
-      {/* Campus watermark: photo → dark tint → grid. If the image file is missing,
-          the solid hero colour shows through and nothing else changes. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-center bg-no-repeat grayscale-[35%]"
-        style={{ backgroundImage: `url("${HERO_BACKGROUND}")` }}
-      />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[rgba(15,23,42,0.8)]" />
+    <section id="top" className="relative overflow-hidden bg-hero text-hero-foreground">
       <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
 
       <div className="relative mx-auto flex max-w-6xl flex-col gap-10 px-6 pb-24 pt-20 md:pb-32 md:pt-28">
