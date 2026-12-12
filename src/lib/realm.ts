@@ -61,6 +61,8 @@ export function isMember(author: string): boolean {
 const VENUE_ALIASES: ReadonlyArray<[RegExp, string]> = [
   [/Pending Confirmation/i, 'Forthcoming'],
   [/EMNLP|Empirical Methods in Natural Language Processing/i, 'EMNLP'],
+  [/IJCNLP-AACL/i, 'IJCNLP-AACL'],
+  [/^arXiv/i, 'arXiv'],
 ]
 
 /** Short, filterable venue label, e.g. "IEEE TVT", "AAAI", "EMNLP". */
@@ -91,8 +93,14 @@ export function formatPartialDate(date: string): string {
 }
 
 export const PILLAR_ORDER: readonly ResearchPillarTag[] = [
-  'Reasoning Engines',
-  'Synthetic Data & Grounding',
-  'MLOps & Scalable Systems',
-  'Multimodal Learning',
+  'Natural language processing',
+  'Computer vision and multimodal learning',
+  'Security and digital forensics',
+  'Reinforcement learning and trustworthy AI',
 ]
+
+export type PillarSet = ReadonlySet<ResearchPillarTag>
+export const ALL_PILLARS: PillarSet = new Set(PILLAR_ORDER)
+
+/** Campus reference point shown in the terrain HUD (BITS Pilani, Pilani campus). */
+export const CAMPUS_COORDS = { lat: '28.3639° N', lon: '75.5870° E' } as const

@@ -16,7 +16,7 @@ export function Avatar({ name, src, className }: AvatarProps) {
   return (
     <span
       className={cn(
-        'relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border bg-secondary font-serif text-secondary-foreground',
+        'relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border bg-secondary font-medium text-secondary-foreground',
         className,
       )}
     >

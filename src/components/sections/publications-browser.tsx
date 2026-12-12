@@ -1,34 +1,25 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import {
-  Check,
-  ChevronDown,
-  Code2,
-  Copy,
-  ExternalLink,
-  FileText,
-  Quote,
-  Search,
-  Star,
-} from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { Check, ChevronDown, Code2, Copy, ExternalLink, FileText, Quote, Search, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { BibtexDialog } from '@/components/sections/bibtex-dialog'
-import { publications, type Publication, type ResearchPillarTag } from '@/data/realmData'
-import { FORTHCOMING, PILLAR_ORDER, isMember, venueShort, yearLabel } from '@/lib/realm'
+import { publications, researchPillars, type Publication, type ResearchPillarTag } from '@/data/realmData'
+import { FORTHCOMING, isMember, venueShort, yearLabel } from '@/lib/realm'
+import { terrainStore } from '@/lib/terrain-store'
 import { useCopy } from '@/lib/use-copy'
 import { cn } from '@/lib/utils'
 
-const INITIAL_VISIBLE = 8
+const INITIAL_VISIBLE = 10
 const PRIMARY_VENUE_MIN_COUNT = 2
 
 type Indexed = Publication & { venueLabel: string; yearKey: string; haystack: string }
 
 const indexed: readonly Indexed[] = [...publications]
+  // Newest first; forthcoming papers lead, featured papers first within a year.
   .sort(
     (a, b) =>
-      Number(b.featured) - Number(a.featured) ||
       (b.year ?? Number.MAX_SAFE_INTEGER) - (a.year ?? Number.MAX_SAFE_INTEGER) ||
+      Number(b.featured) - Number(a.featured) ||
       a.title.localeCompare(b.title),
   )
   .map((p) => {
@@ -37,9 +28,7 @@ const indexed: readonly Indexed[] = [...publications]
       ...p,
       venueLabel,
       yearKey: yearLabel(p),
-      haystack: [p.title, p.venue, venueLabel, p.pillarTag, p.abstract, ...p.authors]
-        .join(' ')
-        .toLowerCase(),
+      haystack: [p.title, p.venue, venueLabel, p.pillarTag, p.abstract, ...p.authors].join(' ').toLowerCase(),
     }
   })
 
@@ -60,6 +49,9 @@ const venueOptions = [...venueCounts.entries()]
 const primaryVenues = venueOptions.filter((v) => v.count >= PRIMARY_VENUE_MIN_COUNT)
 const secondaryVenues = venueOptions.filter((v) => v.count < PRIMARY_VENUE_MIN_COUNT)
 
+const tagForSlug = (slug: string | null): ResearchPillarTag | null =>
+  researchPillars.find((p) => p.slug === slug)?.tag ?? null
+
 type FilterPillProps = {
   label: string
   active: boolean
@@ -74,16 +66,14 @@ function FilterPill({ label, active, onClick, count }: FilterPillProps) {
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+        'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/60',
         active
           ? 'border-primary bg-primary text-primary-foreground'
-          : 'border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground',
+          : 'border-border bg-transparent text-foreground/85 hover:border-foreground/40 hover:text-foreground',
       )}
     >
       {label}
-      {count !== undefined && (
-        <span className={cn('font-mono text-[0.65rem]', active ? 'opacity-70' : 'opacity-60')}>{count}</span>
-      )}
+      {count !== undefined && <span className={cn('text-xs', active ? 'opacity-70' : 'opacity-60')}>{count}</span>}
     </button>
   )
 }
@@ -91,76 +81,82 @@ function FilterPill({ label, active, onClick, count }: FilterPillProps) {
 function FilterRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-start" role="group" aria-label={`Filter by ${label.toLowerCase()}`}>
-      <span className="w-14 shrink-0 pt-1.5 text-xs text-muted-foreground">{label}</span>
+      <span className="w-16 shrink-0 pt-1.5 text-sm text-muted-foreground">{label}</span>
       <div className="flex flex-wrap items-center gap-2">{children}</div>
     </div>
   )
 }
 
-type PublicationsBrowserProps = {
-  pillar: ResearchPillarTag | null
-  onPillarChange: (pillar: ResearchPillarTag | null) => void
+function rankLabel(p: Publication): string | null {
+  if (p.coreRank) return `CORE ${p.coreRank}`
+  if (p.quartile) return p.quartile
+  return null
 }
 
-export function PublicationsBrowser({ pillar, onPillarChange }: PublicationsBrowserProps) {
+type PublicationsBrowserProps = {
+  /** Area slug from the address (#/publications?area=…). */
+  area: string | null
+  /** Paper id from the address (#/publications?paper=…): listed, highlighted and scrolled to. */
+  paper: string | null
+}
+
+export function PublicationsBrowser({ area: areaSlug, paper }: PublicationsBrowserProps) {
   const [query, setQuery] = useState('')
+  const [area, setArea] = useState<ResearchPillarTag | null>(() => tagForSlug(areaSlug))
   const [year, setYear] = useState<string | null>(null)
   const [venue, setVenue] = useState<string | null>(null)
   const [showAllVenues, setShowAllVenues] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [citing, setCiting] = useState<Publication | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
+  const [hoverId, setHoverId] = useState<string | null>(null)
   const { copiedKey, copy } = useCopy()
 
   const filtered = useMemo(() => {
     const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
     return indexed.filter((p) => {
+      if (area !== null && p.pillarTag !== area) return false
       if (year !== null && p.yearKey !== year) return false
       if (venue !== null && p.venueLabel !== venue) return false
-      if (pillar !== null && p.pillarTag !== pillar) return false
       return terms.every((t) => p.haystack.includes(t))
     })
-  }, [query, year, venue, pillar])
+  }, [query, area, year, venue])
 
-  const hasFilters = query !== '' || year !== null || venue !== null || pillar !== null
+  const hasFilters = query !== '' || area !== null || year !== null || venue !== null
   const visible = expanded || hasFilters ? filtered : filtered.slice(0, INITIAL_VISIBLE)
   const hiddenCount = filtered.length - visible.length
 
+  // Keep the terrain in step: listed papers keep their pins, the hovered (or top) one pulses.
+  const activeId =
+    (hoverId && filtered.some((p) => p.id === hoverId) ? hoverId : null) ?? focusId ?? filtered[0]?.id ?? null
+  useEffect(() => {
+    terrainStore.set({ visiblePubIds: new Set(filtered.map((p) => p.id)) })
+  }, [filtered])
+  useEffect(() => {
+    terrainStore.set({ activePubId: activeId })
+  }, [activeId])
+  useEffect(() => () => terrainStore.set({ visiblePubIds: null, activePubId: null }), [])
+
   const clearFilters = useCallback(() => {
     setQuery('')
+    setArea(null)
     setYear(null)
     setVenue(null)
-    onPillarChange(null)
-  }, [onPillarChange])
+  }, [])
 
-  // Links elsewhere on the page (news, pillars, projects) point at #pub-<id>.
-  // Make sure the target is rendered — clear filters and expand — then scroll to it.
-  const focusPublication = useCallback(
-    (id: string) => {
-      if (!indexed.some((p) => p.id === id)) return
-      clearFilters()
-      setExpanded(true)
-      setFocusId(id)
-    },
-    [clearFilters],
-  )
-
+  // The address changed to another area (e.g. a link from the Research page).
   useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-      const anchor = (e.target as Element | null)?.closest?.('a[href^="#pub-"]')
-      if (!anchor) return
-      e.preventDefault()
-      const id = anchor.getAttribute('href')!.slice('#pub-'.length)
-      history.replaceState(null, '', `#pub-${id}`)
-      focusPublication(id)
-    }
-    document.addEventListener('click', onClick)
-    if (window.location.hash.startsWith('#pub-')) {
-      focusPublication(window.location.hash.slice('#pub-'.length))
-    }
-    return () => document.removeEventListener('click', onClick)
-  }, [focusPublication])
+    setArea(tagForSlug(areaSlug))
+  }, [areaSlug])
+
+  // Links elsewhere (home, news, research) open #/publications?paper=<id>.
+  // Make sure the paper is listed (clear filters, expand), then scroll to it.
+  useEffect(() => {
+    if (!paper || !indexed.some((p) => p.id === paper)) return
+    clearFilters()
+    setExpanded(true)
+    setFocusId(paper)
+  }, [paper, clearFilters])
 
   useEffect(() => {
     if (!focusId) return
@@ -174,25 +170,15 @@ export function PublicationsBrowser({ pillar, onPillarChange }: PublicationsBrow
     }
   }, [focusId])
 
-  const venueList = showAllVenues || (venue !== null && secondaryVenues.some((v) => v.label === venue))
-    ? venueOptions
-    : primaryVenues
+  const venueList =
+    showAllVenues || (venue !== null && secondaryVenues.some((v) => v.label === venue)) ? venueOptions : primaryVenues
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-          Selected Publications
-        </p>
-        <h2 className="font-serif text-4xl font-light leading-tight tracking-tight text-balance md:text-5xl">
-          Recent work from the lab
-        </h2>
-      </div>
-
-      <div className="flex flex-col gap-4 rounded-xl border bg-card p-4">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-4 md:p-5">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <label htmlFor="publication-search" className="sr-only">
@@ -203,17 +189,17 @@ export function PublicationsBrowser({ pillar, onPillarChange }: PublicationsBrow
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by title, author, venue, or keyword"
-            className="h-10 pl-9"
+            placeholder="Search by title, author, venue or keyword"
+            className="h-11 rounded-full bg-background pl-10"
             autoComplete="off"
           />
         </div>
 
         <div className="flex flex-col gap-3">
-          <FilterRow label="Pillar">
-            <FilterPill label="All" active={pillar === null} onClick={() => onPillarChange(null)} />
-            {PILLAR_ORDER.map((tag) => (
-              <FilterPill key={tag} label={tag} active={pillar === tag} onClick={() => onPillarChange(tag)} />
+          <FilterRow label="Area">
+            <FilterPill label="All" active={area === null} onClick={() => setArea(null)} />
+            {researchPillars.map((p) => (
+              <FilterPill key={p.id} label={p.title} active={area === p.tag} onClick={() => setArea(p.tag)} />
             ))}
           </FilterRow>
           <FilterRow label="Year">
@@ -225,19 +211,13 @@ export function PublicationsBrowser({ pillar, onPillarChange }: PublicationsBrow
           <FilterRow label="Venue">
             <FilterPill label="All" active={venue === null} onClick={() => setVenue(null)} />
             {venueList.map((v) => (
-              <FilterPill
-                key={v.label}
-                label={v.label}
-                count={v.count}
-                active={venue === v.label}
-                onClick={() => setVenue(v.label)}
-              />
+              <FilterPill key={v.label} label={v.label} count={v.count} active={venue === v.label} onClick={() => setVenue(v.label)} />
             ))}
             {secondaryVenues.length > 0 && venueList.length !== venueOptions.length && (
               <button
                 type="button"
                 onClick={() => setShowAllVenues(true)}
-                className="h-7 rounded-full px-2 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                className="h-8 rounded-full px-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               >
                 +{secondaryVenues.length} more
               </button>
@@ -246,7 +226,7 @@ export function PublicationsBrowser({ pillar, onPillarChange }: PublicationsBrow
               <button
                 type="button"
                 onClick={() => setShowAllVenues(false)}
-                className="h-7 rounded-full px-2 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                className="h-8 rounded-full px-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               >
                 Fewer
               </button>
@@ -268,130 +248,172 @@ export function PublicationsBrowser({ pillar, onPillarChange }: PublicationsBrow
       </div>
 
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed py-16 text-center">
-          <p className="font-serif text-xl">No papers match</p>
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed py-16 text-center">
+          <p className="text-lg">No papers match</p>
           <p className="text-sm text-muted-foreground">Try a different search or clear the filters.</p>
         </div>
       ) : (
-        <ol className="flex flex-col divide-y rounded-xl border bg-card">
-          {visible.map((p) => (
-            <li
-              key={p.id}
-              id={`pub-${p.id}`}
-              className={cn(
-                'flex scroll-mt-24 flex-col gap-3 p-5 transition-colors duration-700 md:p-6',
-                focusId === p.id ? 'bg-accent/20' : 'hover:bg-secondary/40',
-              )}
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge className="bg-primary font-mono tracking-wide text-primary-foreground">{p.venueLabel}</Badge>
-                <span className="text-xs text-muted-foreground">{p.yearKey}</span>
-                <span className="text-xs text-muted-foreground" aria-hidden="true">
-                  ·
-                </span>
-                <span className="text-xs text-muted-foreground">{p.pillarTag}</span>
-                {p.coreRank && (
-                  <Badge variant="outline" title="CORE conference ranking">
-                    CORE {p.coreRank}
-                  </Badge>
-                )}
-                {p.quartile && (
-                  <Badge variant="outline" title="Journal quartile">
-                    {p.quartile}
-                  </Badge>
-                )}
-                {p.featured && (
-                  <Badge className="bg-accent text-accent-foreground">
-                    <Star aria-hidden="true" data-icon="inline-start" />
-                    Featured
-                  </Badge>
-                )}
-              </div>
-              <h3 className="font-serif text-xl leading-snug text-pretty">{p.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {p.authors.map((author, i) => (
-                  <span key={`${author}-${i}`}>
-                    <span className={cn(isMember(author) && 'font-medium text-foreground')}>{author}</span>
-                    {i < p.authors.length - 1 && ', '}
+        <div className="overflow-hidden rounded-2xl border bg-card">
+          <div
+            aria-hidden="true"
+            className="hidden grid-cols-[1fr_4.5rem_7.5rem_5.5rem] gap-4 border-b px-5 py-3 text-sm text-muted-foreground md:grid"
+          >
+            <span>Paper</span>
+            <span>Year</span>
+            <span>Venue</span>
+            <span>Ranking</span>
+          </div>
+          <ol className="flex flex-col divide-y">
+            {visible.map((p) => {
+              const isActive = p.id === activeId
+              const rank = rankLabel(p)
+              return (
+                <li
+                  key={p.id}
+                  id={`pub-${p.id}`}
+                  onMouseEnter={() => setHoverId(p.id)}
+                  onFocus={() => setHoverId(p.id)}
+                  className={cn(
+                    'relative grid scroll-mt-28 grid-cols-1 gap-3 px-5 py-5 transition-colors duration-300 md:grid-cols-[1fr_4.5rem_7.5rem_5.5rem] md:gap-4 md:py-6',
+                    focusId === p.id ? 'bg-accent/15' : 'hover:bg-foreground/[0.03]',
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute inset-y-0 left-0 w-0.5 bg-accent transition-opacity duration-300',
+                      isActive ? 'opacity-100' : 'opacity-0',
+                    )}
+                  />
+
+                  <div className="flex min-w-0 flex-col gap-2.5">
+                    {/* Meta line for phones, where the side columns collapse. */}
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground md:hidden">
+                      <span className="text-foreground/90">{p.venueLabel}</span>
+                      {p.venueLabel !== p.yearKey && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{p.yearKey}</span>
+                        </>
+                      )}
+                      {rank && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{rank}</span>
+                        </>
+                      )}
+                    </p>
+                    <h3 className="text-lg leading-snug font-medium tracking-tight text-pretty">
+                      {p.featured && (
+                        <Star className="mr-1.5 inline size-3.5 -translate-y-0.5 fill-accent text-accent" aria-label="Featured" />
+                      )}
+                      {p.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {p.authors.map((author, i) => (
+                        <span key={`${author}-${i}`}>
+                          <span className={cn(isMember(author) && 'font-medium text-foreground')}>{author}</span>
+                          {i < p.authors.length - 1 && ', '}
+                        </span>
+                      ))}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      <span className="italic">{p.venue}</span>
+                    </p>
+
+                    <details className="group text-sm">
+                      <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/60 [&::-webkit-details-marker]:hidden">
+                        <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
+                        Abstract
+                      </summary>
+                      <p className="mt-2 max-w-prose leading-relaxed text-foreground/85">{p.abstract}</p>
+                    </details>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {p.pdfUrl && (
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          className="rounded-full"
+                          nativeButton={false}
+                          render={<a href={p.pdfUrl} target="_blank" rel="noopener noreferrer" aria-label={`PDF of ${p.title}`} />}
+                        >
+                          <FileText data-icon="inline-start" />
+                          PDF
+                        </Button>
+                      )}
+                      {p.pageUrl && (
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          className="rounded-full"
+                          nativeButton={false}
+                          render={
+                            <a href={p.pageUrl} target="_blank" rel="noopener noreferrer" aria-label={`Publisher page for ${p.title}`} />
+                          }
+                        >
+                          <ExternalLink data-icon="inline-start" />
+                          Paper
+                        </Button>
+                      )}
+                      {p.codeUrl && (
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          className="rounded-full"
+                          nativeButton={false}
+                          render={<a href={p.codeUrl} target="_blank" rel="noopener noreferrer" aria-label={`Code for ${p.title}`} />}
+                        >
+                          <Code2 data-icon="inline-start" />
+                          Code
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        className="rounded-full"
+                        onClick={() => copy(p.id, p.bibtex)}
+                        aria-label={`Copy BibTeX citation for ${p.title}`}
+                      >
+                        {copiedKey === p.id ? <Check data-icon="inline-start" /> : <Copy data-icon="inline-start" />}
+                        {copiedKey === p.id ? 'Copied' : 'BibTeX'}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        className="rounded-full"
+                        onClick={() => setCiting(p)}
+                        aria-label={`View BibTeX citation for ${p.title}`}
+                      >
+                        <Quote data-icon="inline-start" />
+                        Cite
+                      </Button>
+                    </div>
+                  </div>
+
+                  <span className="hidden self-start pt-1 text-sm tabular-nums md:block">{p.yearKey}</span>
+                  <span className="hidden self-start pt-1 text-sm break-words md:block">{p.venueLabel === FORTHCOMING ? <span className="text-muted-foreground">—</span> : p.venueLabel}</span>
+                  <span className="hidden self-start pt-0.5 md:block">
+                    {rank ? (
+                      <span
+                        className="inline-flex rounded-full border px-2 py-0.5 text-xs whitespace-nowrap"
+                        title={p.coreRank ? 'CORE conference ranking' : 'Journal quartile'}
+                      >
+                        {rank}
+                      </span>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">—</span>
+                    )}
                   </span>
-                ))}
-              </p>
-              <p className="text-xs italic text-muted-foreground">{p.venue}</p>
-
-              <details className="group text-sm">
-                <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
-                  <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
-                  Abstract
-                </summary>
-                <p className="mt-2 max-w-prose leading-relaxed text-muted-foreground">{p.abstract}</p>
-              </details>
-
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                {p.pdfUrl && (
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    nativeButton={false}
-                    render={
-                      <a href={p.pdfUrl} target="_blank" rel="noopener noreferrer" aria-label={`PDF of ${p.title}`} />
-                    }
-                  >
-                    <FileText data-icon="inline-start" />
-                    PDF
-                  </Button>
-                )}
-                {p.pageUrl && (
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    nativeButton={false}
-                    render={
-                      <a href={p.pageUrl} target="_blank" rel="noopener noreferrer" aria-label={`Publisher page for ${p.title}`} />
-                    }
-                  >
-                    <ExternalLink data-icon="inline-start" />
-                    Paper
-                  </Button>
-                )}
-                {p.codeUrl && (
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    nativeButton={false}
-                    render={
-                      <a href={p.codeUrl} target="_blank" rel="noopener noreferrer" aria-label={`Code for ${p.title}`} />
-                    }
-                  >
-                    <Code2 data-icon="inline-start" />
-                    Code
-                  </Button>
-                )}
-                <Button
-                  variant="outline"
-                  size="xs"
-                  onClick={() => copy(p.id, p.bibtex)}
-                  aria-label={`Copy BibTeX citation for ${p.title}`}
-                >
-                  {copiedKey === p.id ? <Check data-icon="inline-start" /> : <Copy data-icon="inline-start" />}
-                  {copiedKey === p.id ? 'Copied' : 'BibTeX'}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => setCiting(p)}
-                  aria-label={`View BibTeX citation for ${p.title}`}
-                >
-                  <Quote data-icon="inline-start" />
-                  Cite
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ol>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
       )}
 
       {hiddenCount > 0 && (
-        <Button variant="outline" size="lg" className="h-10 self-center px-5" onClick={() => setExpanded(true)}>
+        <Button variant="outline" size="lg" className="h-11 self-center rounded-full px-5" onClick={() => setExpanded(true)}>
           Show all {filtered.length} papers
           <ChevronDown data-icon="inline-end" aria-hidden="true" />
         </Button>

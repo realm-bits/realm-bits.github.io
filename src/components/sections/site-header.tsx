@@ -1,15 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
+import { RealmLogo } from '@/components/brand/realm-logo'
 import { labMetadata } from '@/data/realmData'
+import { href, type Page } from '@/lib/router'
 import { cn } from '@/lib/utils'
 
 const navItems = labMetadata.navigation.main
-const contactItem = labMetadata.navigation.more.find((item) => item.href === '#contact')
-const secondaryItems = labMetadata.navigation.more.filter((item) => item.href !== '#contact')
+const joinItem = labMetadata.navigation.more[0]
 
-export function SiteHeader() {
+const pageOf = (link: string) => link.replace(/^#\//, '') as Page
+
+/** Floating pill nav; the current page is marked with aria-current. */
+export function SiteHeader({ page }: { page: Page }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -18,52 +24,77 @@ export function SiteHeader() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Close the mobile menu when the page changes.
+  useEffect(() => setOpen(false), [page])
+
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      menuButton.current?.focus()
+    }
+    const onPointer = (e: PointerEvent) => {
+      const target = e.target as Node
+      if (!panel.current?.contains(target) && !menuButton.current?.contains(target)) setOpen(false)
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', onPointer)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', onPointer)
+    }
   }, [open])
 
   return (
-    <header
-      className={cn(
-        'sticky top-0 z-40 border-b border-hero-line bg-hero text-hero-foreground transition-shadow',
-        scrolled && 'shadow-lg shadow-black/20',
-      )}
-    >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <a href="#top" className="flex items-baseline gap-2 text-hero-foreground">
-          <span className="font-serif text-2xl font-medium tracking-tight">{labMetadata.acronym}</span>
-          <span className="hidden text-xs uppercase tracking-[0.2em] text-hero-muted sm:inline">
-            {labMetadata.institution}
-          </span>
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
+      <div
+        className={cn(
+          'glass pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full py-2 pr-2 pl-4 transition-shadow duration-300',
+          scrolled && 'shadow-lg shadow-black/30',
+        )}
+      >
+        <a
+          href={href('home')}
+          aria-label="REALM, BITS Pilani: home"
+          className="flex items-center rounded-full text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/60"
+        >
+          <RealmLogo compact />
         </a>
 
-        <nav aria-label="Primary" className="flex items-center gap-6">
-          <ul className="hidden items-center gap-6 lg:flex">
-            {[...navItems, ...secondaryItems].map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className="text-sm text-hero-muted transition-colors hover:text-hero-foreground"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
+        <nav aria-label="Main" className="flex items-center gap-2">
+          <ul className="hidden items-center gap-1 lg:flex">
+            {navItems.map((item) => {
+              const isActive = page === pageOf(item.href)
+              return (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'inline-flex h-9 items-center rounded-full px-3.5 text-sm outline-none transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-ring/60',
+                      isActive ? 'bg-foreground/10 text-foreground' : 'text-foreground/80 hover:text-foreground',
+                    )}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              )
+            })}
           </ul>
-          {contactItem && (
+          {joinItem && (
             <a
-              href={contactItem.href}
-              className="hidden rounded-md border border-hero-line px-3 py-1.5 text-sm text-hero-foreground transition-colors hover:border-accent hover:text-accent sm:inline-block"
+              href={joinItem.href}
+              aria-current={page === 'join' ? 'page' : undefined}
+              className="hidden h-9 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/60 sm:inline-flex"
             >
-              {contactItem.label}
+              {joinItem.label}
             </a>
           )}
           <button
+            ref={menuButton}
             type="button"
-            className="inline-flex size-9 items-center justify-center rounded-md border border-hero-line text-hero-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-border text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/60 lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -75,22 +106,29 @@ export function SiteHeader() {
       </div>
 
       <div
+        ref={panel}
         id="mobile-nav"
         hidden={!open}
-        className="border-t border-hero-line lg:hidden"
+        className="pointer-events-auto mx-auto mt-2 max-w-6xl rounded-3xl border bg-background shadow-lg shadow-black/40 lg:hidden"
       >
-        <ul className="mx-auto flex max-w-6xl flex-col px-6 py-3">
-          {[...navItems, ...labMetadata.navigation.more].map((item) => (
-            <li key={item.href}>
-              <a
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="block py-2.5 text-sm text-hero-muted transition-colors hover:text-hero-foreground"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
+        <ul className="flex flex-col px-5 py-3">
+          {[{ label: 'Home', href: href('home') }, ...navItems, ...labMetadata.navigation.more].map((item) => {
+            const isActive = page === (pageOf(item.href) || 'home')
+            return (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'flex min-h-11 items-center text-base transition-colors hover:text-foreground',
+                    isActive ? 'text-accent' : 'text-foreground/85',
+                  )}
+                >
+                  {item.label}
+                </a>
+              </li>
+            )
+          })}
         </ul>
       </div>
     </header>

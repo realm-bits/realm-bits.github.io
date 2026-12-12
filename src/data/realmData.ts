@@ -15,10 +15,10 @@
 // ============================================================================
 
 export type ResearchPillarTag =
-  | 'Reasoning Engines'
-  | 'Synthetic Data & Grounding'
-  | 'MLOps & Scalable Systems'
-  | 'Multimodal Learning';
+  | 'Natural language processing'
+  | 'Computer vision and multimodal learning'
+  | 'Security and digital forensics'
+  | 'Reinforcement learning and trustworthy AI';
 
 export type PersonGroup =
   | 'PI'
@@ -28,7 +28,7 @@ export type PersonGroup =
   | 'Undergraduates'
   | 'Alumni';
 
-export type PublicationType = 'conference' | 'journal' | 'workshop';
+export type PublicationType = 'conference' | 'journal' | 'workshop' | 'preprint';
 
 export type NewsStatus = 'published' | 'candidate';
 
@@ -191,6 +191,8 @@ export interface NewsItem {
   readonly summary: string;
   readonly status: NewsStatus;
   readonly relatedPublicationIds?: readonly string[];
+  /** External coverage, e.g. a news article. */
+  readonly link?: { readonly href: string; readonly label: string };
 }
 
 // ============================================================================
@@ -200,29 +202,25 @@ export interface NewsItem {
 export const labMetadata: LabMetadata = {
   acronym: 'REALM',
   name: 'REALM (Reasoning Engines and Learning Machines)',
-  fullName: 'REALM: Reasoning Engines and Learning Machines at BITS Pilani',
+  fullName: 'REALM, Reasoning Engines and Learning Machines, BITS Pilani',
   tagline:
-    'REALM (Reasoning Engines and Learning Machines) is an artificial intelligence research group at BITS Pilani.',
+    'REALM is an AI research group in the Department of Computer Science and Information Systems at BITS Pilani, led by Prof. Pratik Narang.',
   institution: 'BITS Pilani',
   department: 'Department of Computer Science and Information Systems (CSIS)',
   location: 'Pilani, Rajasthan, India',
   institutionUrl: 'https://www.bits-pilani.ac.in/',
   contactEmail: 'pratik.narang@pilani.bits-pilani.ac.in',
-  draftNotice: 'Presentation draft — selected content awaits faculty confirmation.',
+  draftNotice: 'Draft site. Some content is still being confirmed.',
   socialLinks: {},
   navigation: {
     main: [
-      { label: 'Research', href: '#research' },
-      { label: 'Projects', href: '#projects' },
-      { label: 'Publications', href: '#publications' },
-      { label: 'People', href: '#people' },
-      { label: 'News', href: '#news' },
+      { label: 'Research', href: '#/research' },
+      { label: 'Publications', href: '#/publications' },
+      { label: 'Projects', href: '#/projects' },
+      { label: 'People', href: '#/people' },
+      { label: 'News', href: '#/news' },
     ],
-    more: [
-      { label: 'Collaborations', href: '#collaborations' },
-      { label: 'Join Us', href: '#join' },
-      { label: 'Contact', href: '#contact' },
-    ],
+    more: [{ label: 'Join us', href: '#/join' }],
   },
   collaborations: [
     {
@@ -230,10 +228,10 @@ export const labMetadata: LabMetadata = {
       name: 'BirdEye AI Lab',
       type: 'industry',
       focusAreas: [
-        'Enterprise feedback analytics',
-        'Suggestion mining',
-        'Cost-efficient LLM inference',
-        'Actionable business recommendations',
+        'customer feedback analysis',
+        'suggestion mining',
+        'lower-cost LLM inference',
+        'business recommendations from reviews',
       ],
       logoPath: null,
     },
@@ -288,45 +286,47 @@ export const labMetadata: LabMetadata = {
 };
 
 // ============================================================================
-// 2. Research Pillars (4 Core Tracks)
+// 2. Research Areas
+// Grouped by standard AI/CS research fields, based on the full publication record
+// (OpenAlex, 89 works, 2013–2026) and current sponsored projects.
 // ============================================================================
 
 export const researchPillars: readonly ResearchPillar[] = [
   {
-    id: 'reasoning-engines',
-    tag: 'Reasoning Engines',
-    slug: 'reasoning-engines',
-    title: 'Reasoning Engines',
+    id: 'natural-language-processing',
+    tag: 'Natural language processing',
+    slug: 'natural-language-processing',
+    title: 'Natural language processing',
     summary:
-      'Language understanding, multi-agent evolutionary meta-solvers, LLM-assisted decision support, and contextual reasoning for enterprise feedback and information integrity.',
-    legacyThemes: ['Natural-Language Processing', 'Enterprise Feedback Analytics'],
+      'Language models applied to real text and speech. With Birdeye we find actionable suggestions in customer reviews: a benchmark covering 68 industries, a triage step that decides when a small classifier can be trusted and when to call an LLM, and multi-agent pipelines that turn reviews into business advice. With Gujarat Police we are building an investigation copilot that reads legacy police records and multilingual legal documents. We also adapt Hindi speech recognition for noisy phone calls, and earlier work detected fake news on social media.',
+    legacyThemes: ['Suggestion mining', 'Large language models', 'LLM agents', 'AI for law enforcement', 'Speech recognition', 'Fake news detection'],
   },
   {
-    id: 'synthetic-data-grounding',
-    tag: 'Synthetic Data & Grounding',
-    slug: 'synthetic-data-grounding',
-    title: 'Synthetic Data & Grounding',
+    id: 'computer-vision',
+    tag: 'Computer vision and multimodal learning',
+    slug: 'computer-vision',
+    title: 'Computer vision and multimodal learning',
     summary:
-      'Large-scale benchmark construction, pragmatic-form bias evaluation, synthetic tabular and generative modeling, and fairness alignment grounded in real-world datasets.',
-    legacyThemes: ['Enterprise Feedback Analytics', 'Trustworthy And Cost-Efficient AI'],
+      'Restoring images taken in haze, rain, darkness or low visibility, often from drones, and segmenting and detecting objects in aerial scenes. We work on facial expression recognition, including a dataset of Indian facial expressions and emotion-aware super-resolution. Newer work studies vision-language models, from biases in how they read images to predicting engagement on short videos, and generates consistent characters across AI video stories.',
+    legacyThemes: ['Image restoration', 'Aerial and drone imagery', 'Facial expression recognition', 'Vision-language models', 'Image and video generation'],
   },
   {
-    id: 'mlops-scalable-systems',
-    tag: 'MLOps & Scalable Systems',
-    slug: 'mlops-scalable-systems',
-    title: 'MLOps & Scalable Systems',
+    id: 'security-forensics',
+    tag: 'Security and digital forensics',
+    slug: 'security-forensics',
+    title: 'Security and digital forensics',
     summary:
-      'Certified cost-optimal LLM routing, hybrid supervised-LLM production pipelines, federated lightweight intrusion detection, and real-time resource-optimized AI deployment.',
-    legacyThemes: ['Trustworthy And Cost-Efficient AI', 'Cybersecurity', 'AI For Healthcare'],
+      'Detecting attacks and manipulated media. We build small, federated intrusion detection models for connected vehicles and in-vehicle CAN bus networks that run on edge hardware and keep driving data on the vehicle. We also detect deepfakes, and an ANRF project applies federated learning and generative AI agents to securing IoT networks. This continues Prof. Narang’s earlier work on detecting peer-to-peer botnets.',
+    legacyThemes: ['Intrusion detection', 'Federated learning', 'Vehicle network security', 'Deepfake detection', 'IoT security'],
   },
   {
-    id: 'multimodal-learning',
-    tag: 'Multimodal Learning',
-    slug: 'multimodal-learning',
-    title: 'Multimodal Learning',
+    id: 'rl-trustworthy-ai',
+    tag: 'Reinforcement learning and trustworthy AI',
+    slug: 'rl-trustworthy-ai',
+    title: 'Reinforcement learning and trustworthy AI',
     summary:
-      'Visual intelligence, hyperspectral domain mapping, audio-text spectro-lyrical embeddings, visual question answering, and aerial/low-visibility scene restoration.',
-    legacyThemes: ['Computer Vision', 'AI For Healthcare'],
+      'Learning algorithms, and checking that models behave fairly and reliably. We work on scalable multi-agent reinforcement learning, more stable policy optimisation, and LLMs as game-playing agents. On the trustworthy side we study machine unlearning, reducing demographic bias in facial emotion recognition, and measuring how closely synthetic data matches real data.',
+    legacyThemes: ['Multi-agent reinforcement learning', 'Policy optimisation', 'Machine unlearning', 'Fairness', 'Synthetic data evaluation'],
   },
 ];
 
@@ -355,7 +355,7 @@ export const publications: readonly Publication[] = [
     address: 'Budapest, Hungary',
     doi: '10.18653/2026.findings-emnlp.741',
     anthologyId: '2026.findings-emnlp.741',
-    pillarTag: 'Synthetic Data & Grounding',
+    pillarTag: 'Natural language processing',
     featured: true,
     abstract:
       'Suggestion mining is not a binary task: models handle different pragmatic forms of a suggestion (direct, optative, interrogative, conditional) unevenly. This paper introduces PRAXIS, an English consumer-review benchmark with an LLM-labelled silver corpus of 174,860 reviews across 68 industries and a human-labelled gold set of 15,000 examples. Instruction-tuned LLMs beat encoders on binary macro-F1, while RoBERTa-large leads on conditional-form recall, and a QLoRA-tuned Qwen2.5-7B recovers that recall. The benchmark is presented as a measurement instrument rather than a leaderboard.',
@@ -403,7 +403,7 @@ export const publications: readonly Publication[] = [
     address: 'Budapest, Hungary',
     doi: '10.18653/2026.emnlp-industry.248',
     anthologyId: '2026.emnlp-industry.248',
-    pillarTag: 'MLOps & Scalable Systems',
+    pillarTag: 'Natural language processing',
     featured: true,
     abstract:
       'Production review pipelines must choose between sending every item to a costly LLM and trusting a cheap classifier whose error is uncontrolled. This paper introduces a certified triage layer where a calibration step identifies where the classifier may act alone while keeping error below an operator-set target alpha, escalating the remainder. On a gold set of 14,995 reviews across 68 industry categories, it handles 74–93% of the stream automatically at certified error for alpha in {2, 4, 5, 10}%. Cost-sensitive training lowers the certifiable error floor to 0.39%. Across 13 open-weight LLMs (20B–675B), 11 detect suggestions less accurately than the fine-tuned 435M encoder, and the best LLM oracle still errs 21.5% of the time on the deferred slice.',
@@ -449,7 +449,7 @@ export const publications: readonly Publication[] = [
     venue: 'Pacific Rim International Conference on Artificial Intelligence (PRICAI 2026)',
     venueType: 'conference',
     year: 2026,
-    pillarTag: 'Reasoning Engines',
+    pillarTag: 'Natural language processing',
     featured: true,
     abstract:
       'ReviewSense combines clustering, LLM adaptation, and expert evaluation to convert unstructured customer reviews into targeted, business-facing recommendations.',
@@ -481,7 +481,7 @@ export const publications: readonly Publication[] = [
     year: 2026,
     pages: '823–836',
     coreRank: 'A',
-    pillarTag: 'MLOps & Scalable Systems',
+    pillarTag: 'Natural language processing',
     featured: false,
     abstract:
       'Presents a hybrid supervised and large language model pipeline designed for scalable, actionable suggestion mining from unstructured customer reviews.',
@@ -516,7 +516,7 @@ export const publications: readonly Publication[] = [
     venueType: 'journal',
     year: 2026,
     quartile: 'Q2',
-    pillarTag: 'Reasoning Engines',
+    pillarTag: 'Reinforcement learning and trustworthy AI',
     featured: false,
     abstract:
       'Introduces the Generative Evolutionary Meta-Solver (GEMS) for scalable, surrogate-free multi-agent reinforcement learning.',
@@ -531,6 +531,193 @@ export const publications: readonly Publication[] = [
 }`,
   },
 
+  // --- 2025–26 papers and preprints (added from OpenAlex/arXiv, Dec 2026) ---
+  {
+    id: 'purge-unlearning-2026',
+    title: 'PURGE: Projected Unlearning via Retain-Guided Erasure',
+    authors: ['Vedant Jawandhia', 'Daksh Ahuja', 'Ghufran Alam Siddiqui', 'Prashant Trivedi', 'Yash Sinha', 'Pratik Narang'],
+    venue: 'arXiv preprint',
+    venueType: 'preprint',
+    year: 2026,
+    month: 'Jun',
+    pillarTag: 'Reinforcement learning and trustworthy AI',
+    featured: false,
+    abstract:
+      'A machine unlearning method that treats unlearning as the opposite of continual learning. Each step is projected so it cannot raise the loss on the data being kept, and the forgotten data is pushed toward the model’s normal confusion pattern so the result is hard to tell apart from a model retrained from scratch.',
+    pdfUrl: 'https://arxiv.org/pdf/2606.03808',
+    pageUrl: 'https://arxiv.org/abs/2606.03808',
+    codeUrl: null,
+    bibtex: `@misc{jawandhia-etal-2026-purge,
+    title = "{PURGE}: Projected Unlearning via Retain-Guided Erasure",
+    author = "Jawandhia, Vedant and Ahuja, Daksh and Siddiqui, Ghufran Alam and Trivedi, Prashant and Sinha, Yash and Narang, Pratik",
+    year = "2026",
+    eprint = "2606.03808",
+    archivePrefix = "arXiv"
+}`,
+  },
+  {
+    id: 'overlap-trust-region-2026',
+    title: "Trust Regions Sell, But Who's Buying? Overlap Geometry as an Alternative Trust Region for Policy Optimization",
+    authors: ['Gaurish Trivedi', 'Alakh Sharma', 'Kartikey Singh Bhandari', 'Yash Sinha', 'Pratik Narang', 'Dhruv Kumar', 'Jagat Sesh Challa'],
+    venue: 'arXiv preprint',
+    venueType: 'preprint',
+    year: 2026,
+    month: 'Feb',
+    pillarTag: 'Reinforcement learning and trustworthy AI',
+    featured: false,
+    abstract:
+      'Replaces the KL-divergence trust region used in TRPO and PPO with a constraint on distribution overlap (the Bhattacharyya coefficient), which better controls rare, large policy-ratio jumps. The resulting BTRPO and BPPO train more robustly under the same budget.',
+    pdfUrl: 'https://arxiv.org/pdf/2602.06627',
+    pageUrl: 'https://arxiv.org/abs/2602.06627',
+    codeUrl: null,
+    bibtex: `@misc{trivedi-etal-2026-overlap,
+    title = "Trust Regions Sell, But Who's Buying? Overlap Geometry as an Alternative Trust Region for Policy Optimization",
+    author = "Trivedi, Gaurish and Sharma, Alakh and Bhandari, Kartikey Singh and Sinha, Yash and Narang, Pratik and Kumar, Dhruv and Challa, Jagat Sesh",
+    year = "2026",
+    eprint = "2602.06627",
+    archivePrefix = "arXiv"
+}`,
+  },
+  {
+    id: 'beyond-sentiment-2026',
+    title: 'Beyond Sentiment: A Multi-Agent Pipeline for Actionable Business Advice from Reviews',
+    authors: ['Kartikey Singh Bhandari', 'Tanish Jain', 'Archit Agrawal', 'Dhruv Kumar', 'Praveen Kumar', 'Pratik Narang'],
+    venue: 'arXiv preprint',
+    venueType: 'preprint',
+    year: 2026,
+    month: 'Jan',
+    pillarTag: 'Natural language processing',
+    featured: false,
+    abstract:
+      'Splits review-to-advice generation across several LLM agents: compressing the reviews, identifying problems, drafting advice, scoring it and routing by cost. On Yelp reviews from three service domains it gives more actionable, relevant and less repetitive advice than a single LLM prompt, and people preferred its recommendations.',
+    pdfUrl: 'https://arxiv.org/pdf/2601.12024',
+    pageUrl: 'https://arxiv.org/abs/2601.12024',
+    codeUrl: null,
+    collaborationId: 'birdeye-ai-lab',
+    bibtex: `@misc{bhandari-etal-2026-beyond,
+    title = "Beyond Sentiment: A Multi-Agent Pipeline for Actionable Business Advice from Reviews",
+    author = "Bhandari, Kartikey Singh and Jain, Tanish and Agrawal, Archit and Kumar, Dhruv and Kumar, Praveen and Narang, Pratik",
+    year = "2026",
+    eprint = "2601.12024",
+    archivePrefix = "arXiv"
+}`,
+  },
+  {
+    id: 'asr-clinical-telephony-2026',
+    title: 'Navigating the Reality Gap: On-Device Continual Adaptation of ASR for Clinical Telephony',
+    authors: ['Darshil Chauhan', 'Adityasinh Solanki', 'Vansh Patel', 'Kanav Kapoor', 'Ritvik Jain', 'Aditya Bansal', 'Pratik Narang', 'Dhruv Kumar'],
+    venue: 'International Joint Conference on Natural Language Processing and Asia-Pacific Chapter of the ACL (IJCNLP-AACL 2026)',
+    venueType: 'conference',
+    year: 2026,
+    pillarTag: 'Natural language processing',
+    featured: false,
+    abstract:
+      'Hindi speech recognition degrades sharply on noisy phone calls from rural health and agriculture helplines. The paper adapts the model on the device itself, so audio never leaves it, and shows that replaying data from several domains recovers much of the accuracy while limiting forgetting.',
+    pdfUrl: 'https://arxiv.org/pdf/2512.16401',
+    pageUrl: 'https://doi.org/10.18653/2026.aacl-long.6',
+    codeUrl: null,
+    doi: '10.18653/2026.aacl-long.6',
+    bibtex: `@inproceedings{chauhan-etal-2026-reality-gap,
+    title = "Navigating the Reality Gap: On-Device Continual Adaptation of {ASR} for Clinical Telephony",
+    author = "Chauhan, Darshil and Solanki, Adityasinh and Patel, Vansh and Kapoor, Kanav and Jain, Ritvik and Bansal, Aditya and Narang, Pratik and Kumar, Dhruv",
+    booktitle = "Proceedings of IJCNLP-AACL 2026",
+    year = "2026",
+    doi = "10.18653/2026.aacl-long.6"
+}`,
+  },
+  {
+    id: 'vlm-virality-2025',
+    title: 'Understanding Virality: A Rubric based Vision-Language Model Framework for Short-Form Edutainment Evaluation',
+    authors: ['Arnav A. Gupta', 'Gurekas Singh Sahney', 'Hardik Rathi', 'Abhishek Chandwani', 'Ishaan Gupta', 'Pratik Narang', 'Dhruv Kumar'],
+    venue: 'arXiv preprint',
+    venueType: 'preprint',
+    year: 2025,
+    month: 'Dec',
+    pillarTag: 'Computer vision and multimodal learning',
+    featured: false,
+    abstract:
+      'Uses vision-language models to extract audiovisual features from YouTube Shorts, groups them into interpretable factors, and trains a light regression model that predicts viewer engagement better than standard quality metrics such as SSIM and FID.',
+    pdfUrl: 'https://arxiv.org/pdf/2512.21402',
+    pageUrl: 'https://arxiv.org/abs/2512.21402',
+    codeUrl: null,
+    bibtex: `@misc{gupta-etal-2025-virality,
+    title = "Understanding Virality: A Rubric based Vision-Language Model Framework for Short-Form Edutainment Evaluation",
+    author = "Gupta, Arnav A. and Sahney, Gurekas Singh and Rathi, Hardik and Chandwani, Abhishek and Gupta, Ishaan and Narang, Pratik and Kumar, Dhruv",
+    year = "2025",
+    eprint = "2512.21402",
+    archivePrefix = "arXiv"
+}`,
+  },
+  {
+    id: 'vlm-spatial-bias-2025',
+    title: 'Investigating Spatial Attention Bias in Vision-Language Models',
+    authors: ['Aryan Chaudhary', 'Sanchit Goyal', 'Pratik Narang', 'Dhruv Kumar'],
+    venue: 'arXiv preprint',
+    venueType: 'preprint',
+    year: 2025,
+    month: 'Dec',
+    pillarTag: 'Computer vision and multimodal learning',
+    featured: false,
+    abstract:
+      'Shows that vision-language models describe the left image first in about 97% of side-by-side image pairs, across open and closed models. The bias holds even for a model fine-tuned on Arabic, so reading direction does not explain it.',
+    pdfUrl: 'https://arxiv.org/pdf/2512.18231',
+    pageUrl: 'https://arxiv.org/abs/2512.18231',
+    codeUrl: null,
+    bibtex: `@misc{chaudhary-etal-2025-spatial,
+    title = "Investigating Spatial Attention Bias in Vision-Language Models",
+    author = "Chaudhary, Aryan and Goyal, Sanchit and Narang, Pratik and Kumar, Dhruv",
+    year = "2025",
+    eprint = "2512.18231",
+    archivePrefix = "arXiv"
+}`,
+  },
+  {
+    id: 'llm-pokemon-agents-2025',
+    title: 'Large Language Models as Pokémon Battle Agents: Strategic Play and Content Generation',
+    authors: ['Daksh Jain', 'Aarya Jain', 'Ashutosh Desai', 'Avyakt Verma', 'Ishan Bhanuka', 'Pratik Narang', 'Dhruv Kumar'],
+    venue: 'arXiv preprint',
+    venueType: 'preprint',
+    year: 2025,
+    month: 'Dec',
+    pillarTag: 'Reinforcement learning and trustworthy AI',
+    featured: false,
+    abstract:
+      'Tests whether LLMs can play turn-based Pokémon battles from the battle state alone and design balanced new content. Several models are compared on win rate, move choice, latency and token cost, as an alternative to training reinforcement learning agents.',
+    pdfUrl: 'https://arxiv.org/pdf/2512.17308',
+    pageUrl: 'https://arxiv.org/abs/2512.17308',
+    codeUrl: null,
+    bibtex: `@misc{jain-etal-2025-pokemon,
+    title = "Large Language Models as Pok{\\'e}mon Battle Agents: Strategic Play and Content Generation",
+    author = "Jain, Daksh and Jain, Aarya and Desai, Ashutosh and Verma, Avyakt and Bhanuka, Ishan and Narang, Pratik and Kumar, Dhruv",
+    year = "2025",
+    eprint = "2512.17308",
+    archivePrefix = "arXiv"
+}`,
+  },
+  {
+    id: 'character-stable-video-2025',
+    title: 'Lights, Camera, Consistency: A Multistage Pipeline for Character-Stable AI Video Stories',
+    authors: ['Chayan Jain', 'Rishant Sharma', 'Archit Garg', 'Ishan Bhanuka', 'Pratik Narang', 'Dhruv Kumar'],
+    venue: 'arXiv preprint',
+    venueType: 'preprint',
+    year: 2025,
+    month: 'Dec',
+    pillarTag: 'Computer vision and multimodal learning',
+    featured: false,
+    abstract:
+      'Generates long video stories in stages: an LLM writes a script, a text-to-image model draws each character, and those images anchor the video model scene by scene. Without the image anchors, character consistency collapses. The paper also compares results for Indian and Western themes.',
+    pdfUrl: 'https://arxiv.org/pdf/2512.16954',
+    pageUrl: 'https://arxiv.org/abs/2512.16954',
+    codeUrl: null,
+    bibtex: `@misc{jain-etal-2025-lights-camera,
+    title = "Lights, Camera, Consistency: A Multistage Pipeline for Character-Stable {AI} Video Stories",
+    author = "Jain, Chayan and Sharma, Rishant and Garg, Archit and Bhanuka, Ishan and Narang, Pratik and Kumar, Dhruv",
+    year = "2025",
+    eprint = "2512.16954",
+    archivePrefix = "arXiv"
+}`,
+  },
+
   // --- PI Publication Record: Indexed Journals ---
   {
     id: 'fast-ids',
@@ -540,7 +727,7 @@ export const publications: readonly Publication[] = [
     venue: 'Indexed Journal (Venue Pending Confirmation)',
     venueType: 'journal',
     year: null,
-    pillarTag: 'MLOps & Scalable Systems',
+    pillarTag: 'Security and digital forensics',
     featured: false,
     abstract:
       'Proposes a fast two-stage intrusion detection system using hybrid compression for real-time threat detection in connected and autonomous vehicles.',
@@ -564,7 +751,7 @@ export const publications: readonly Publication[] = [
     year: 2026,
     pages: '104279',
     quartile: 'Q1',
-    pillarTag: 'MLOps & Scalable Systems',
+    pillarTag: 'Security and digital forensics',
     featured: false,
     abstract:
       'Introduces a federated lightweight transformer architecture for fast and robust Controller Area Network (CAN) bus intrusion detection.',
@@ -589,7 +776,7 @@ export const publications: readonly Publication[] = [
     venueType: 'journal',
     year: 2026,
     quartile: 'Q1',
-    pillarTag: 'MLOps & Scalable Systems',
+    pillarTag: 'Security and digital forensics',
     featured: false,
     abstract:
       'Presents a fast, federated, and secure transformer framework for lightweight intrusion detection in connected and autonomous vehicles.',
@@ -612,7 +799,7 @@ export const publications: readonly Publication[] = [
     year: 2026,
     pages: '51',
     quartile: 'Q1',
-    pillarTag: 'Multimodal Learning',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Introduces AffectSRNet, a facial emotion-aware super-resolution network preserving affective cues during image upscaling.',
@@ -638,7 +825,7 @@ export const publications: readonly Publication[] = [
     pages: '406–417',
     doi: '10.1109/OJCS.2024.3443511',
     quartile: 'Q1',
-    pillarTag: 'Synthetic Data & Grounding',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Introduces InFER++, a real-world Indian facial expression dataset designed to improve demographic representation and grounding in affective computing.',
@@ -666,7 +853,7 @@ export const publications: readonly Publication[] = [
     pages: '1–21',
     doi: '10.1007/s11042-024-19160-5',
     quartile: 'Q1',
-    pillarTag: 'Multimodal Learning',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Investigates music genre classification using multimodal Spectro-Lyrical Embeddings for Music (SLEM) combining audio spectrograms and lyrical representations.',
@@ -694,7 +881,7 @@ export const publications: readonly Publication[] = [
     pages: '12458–12467',
     doi: '10.1109/TVT.2024.3388591',
     quartile: 'Q1',
-    pillarTag: 'Synthetic Data & Grounding',
+    pillarTag: 'Security and digital forensics',
     featured: false,
     abstract:
       'Proposes VADGAN, an unsupervised generative adversarial network framework for enhanced anomaly detection in connected and autonomous vehicles.',
@@ -720,7 +907,7 @@ export const publications: readonly Publication[] = [
     year: 2024,
     pages: '788–801',
     quartile: 'Q1',
-    pillarTag: 'Multimodal Learning',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Presents AGD-Net, an attention-guided dense inception U-Net architecture for single-image dehazing.',
@@ -746,7 +933,7 @@ export const publications: readonly Publication[] = [
     year: 2024,
     pages: '28203',
     quartile: 'Q1',
-    pillarTag: 'Multimodal Learning',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Integrates deep learning for visual question answering in agricultural disease diagnostics with a case study on wheat rust.',
@@ -772,7 +959,7 @@ export const publications: readonly Publication[] = [
     year: 2023,
     pages: '1–27',
     quartile: 'Q2',
-    pillarTag: 'MLOps & Scalable Systems',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Surveys AI-enabled remote monitoring of vital signs for COVID-19, examining methods, prospects, and deployment challenges.',
@@ -797,7 +984,7 @@ export const publications: readonly Publication[] = [
     year: 2022,
     pages: '300–309',
     quartile: 'Q1',
-    pillarTag: 'Synthetic Data & Grounding',
+    pillarTag: 'Reinforcement learning and trustworthy AI',
     featured: false,
     abstract:
       'Proposes a universal evaluation metric for robustly assessing the quality and fidelity of synthetic tabular data.',
@@ -822,7 +1009,7 @@ export const publications: readonly Publication[] = [
     venueType: 'journal',
     year: 2022,
     quartile: 'Q1',
-    pillarTag: 'Reasoning Engines',
+    pillarTag: 'Natural language processing',
     featured: false,
     abstract:
       'Investigates generalized fake news detection on social media using a multichannel deep neural network architecture.',
@@ -845,7 +1032,7 @@ export const publications: readonly Publication[] = [
     year: 2022,
     pages: '1–5',
     quartile: 'Q1',
-    pillarTag: 'Multimodal Learning',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Presents a multi-feature fusion deep neural network for low-light image enhancement in unmanned aerial vehicles (UAVs).',
@@ -870,7 +1057,7 @@ export const publications: readonly Publication[] = [
     year: 2022,
     pages: '4277–4286',
     quartile: 'Q1',
-    pillarTag: 'Multimodal Learning',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Introduces DroneSegNet for robust aerial semantic segmentation in UAV-based Internet of Things applications.',
@@ -896,7 +1083,7 @@ export const publications: readonly Publication[] = [
     year: 2022,
     pages: '771–782',
     quartile: 'Q1',
-    pillarTag: 'Reasoning Engines',
+    pillarTag: 'Natural language processing',
     featured: false,
     abstract:
       'Proposes AENeT, an attention-enabled neural architecture leveraging contextual features for fake news detection.',
@@ -921,7 +1108,7 @@ export const publications: readonly Publication[] = [
     year: 2021,
     pages: '1–24',
     quartile: 'Q1',
-    pillarTag: 'Reasoning Engines',
+    pillarTag: 'Natural language processing',
     featured: false,
     abstract:
       'Introduces FakeBERT, a BERT-based deep learning framework for detecting fake news across social media platforms.',
@@ -947,7 +1134,7 @@ export const publications: readonly Publication[] = [
     year: 2020,
     pages: '4256–4266',
     quartile: 'Q1',
-    pillarTag: 'MLOps & Scalable Systems',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Presents ReViewNet, a fast and resource-optimized neural network enabling safe autonomous driving under hazy weather conditions.',
@@ -972,7 +1159,7 @@ export const publications: readonly Publication[] = [
     year: 2020,
     pages: '1–10',
     quartile: 'Q1',
-    pillarTag: 'MLOps & Scalable Systems',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Examines drone-based surveillance systems and communication architectures for search and rescue operations in natural disasters.',
@@ -998,7 +1185,7 @@ export const publications: readonly Publication[] = [
     venueType: 'conference',
     year: 2026,
     coreRank: 'A*',
-    pillarTag: 'Multimodal Learning',
+    pillarTag: 'Security and digital forensics',
     featured: false,
     abstract:
       'Explores hyperspectral domain mapping as a representation for detecting manipulated deepfake media.',
@@ -1020,7 +1207,7 @@ export const publications: readonly Publication[] = [
     venueType: 'conference',
     year: 2024,
     coreRank: 'B',
-    pillarTag: 'Synthetic Data & Grounding',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Presents LDFaceNet, a latent diffusion-based network for high-fidelity synthetic facial media generation.',
@@ -1043,7 +1230,7 @@ export const publications: readonly Publication[] = [
     venueType: 'conference',
     year: 2024,
     coreRank: 'B',
-    pillarTag: 'Synthetic Data & Grounding',
+    pillarTag: 'Reinforcement learning and trustworthy AI',
     featured: false,
     abstract:
       'Enhances fairness in facial emotion recognition through latent space alignment across demographic groups.',
@@ -1066,7 +1253,7 @@ export const publications: readonly Publication[] = [
     venueType: 'conference',
     year: 2024,
     coreRank: 'A*',
-    pillarTag: 'Synthetic Data & Grounding',
+    pillarTag: 'Reinforcement learning and trustworthy AI',
     featured: false,
     abstract:
       'Introduces FAIR-FER, a latent alignment approach for mitigating demographic bias in facial expression recognition.',
@@ -1089,7 +1276,7 @@ export const publications: readonly Publication[] = [
     venueType: 'conference',
     year: 2023,
     coreRank: 'A*',
-    pillarTag: 'MLOps & Scalable Systems',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Proposes LVRNet, a lightweight neural network for restoring aerial imagery captured under low-visibility conditions.',
@@ -1111,7 +1298,7 @@ export const publications: readonly Publication[] = [
     venue: 'IEEE PerCom Workshops 2023',
     venueType: 'workshop',
     year: 2023,
-    pillarTag: 'MLOps & Scalable Systems',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Presents a fast, lightweight UAV-based road image enhancement method for diverse low-visibility environments.',
@@ -1133,7 +1320,7 @@ export const publications: readonly Publication[] = [
     venueType: 'conference',
     year: 2021,
     coreRank: 'A',
-    pillarTag: 'Multimodal Learning',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Proposes a domain-aware unsupervised hyperspectral reconstruction method for aerial image dehazing.',
@@ -1155,7 +1342,7 @@ export const publications: readonly Publication[] = [
     venueType: 'conference',
     year: 2021,
     coreRank: 'A*',
-    pillarTag: 'Multimodal Learning',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Explores learning-based visual quality enhancement by mapping RGB imagery into the hyperspectral domain.',
@@ -1178,7 +1365,7 @@ export const publications: readonly Publication[] = [
     venueType: 'conference',
     year: 2021,
     coreRank: 'A*',
-    pillarTag: 'Multimodal Learning',
+    pillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Improves aerial instance segmentation in dark conditions using self-supervised low-light image enhancement.',
@@ -1206,8 +1393,8 @@ export const projects: readonly Project[] = [
     agency: 'Gujarat Police, Government of Gujarat',
     duration: 'April 2026–March 2027',
     status: 'ongoing',
-    pillarTag: 'Reasoning Engines',
-    areas: ['cybersecurity'],
+    pillarTag: 'Natural language processing',
+    areas: ['law-enforcement', 'natural-language-processing'],
     summary: 'Draft placeholder — detailed public description requires faculty confirmation.',
     imagePath: null,
   },
@@ -1217,7 +1404,7 @@ export const projects: readonly Project[] = [
     agency: 'ANRF',
     duration: 'April 2026–March 2029',
     status: 'ongoing',
-    pillarTag: 'MLOps & Scalable Systems',
+    pillarTag: 'Security and digital forensics',
     areas: ['cybersecurity', 'trustworthy-cost-efficient-ai'],
     summary: 'Draft placeholder — detailed public description requires faculty confirmation.',
     imagePath: null,
@@ -1228,7 +1415,7 @@ export const projects: readonly Project[] = [
     agency: 'BirdEye',
     duration: 'March 2024–March 2027',
     status: 'ongoing',
-    pillarTag: 'Reasoning Engines',
+    pillarTag: 'Natural language processing',
     areas: ['enterprise-feedback-analytics', 'natural-language-processing'],
     summary: 'Draft placeholder — detailed public description requires faculty confirmation.',
     imagePath: null,
@@ -1249,7 +1436,7 @@ export const people: PeopleByGroup = {
       role: 'Associate Professor, Department of CSIS, BITS Pilani · IEEE Senior Member',
       photoPath: 'images/team/pratik-narang.jpg',
       isPlaceholderPhoto: false,
-      bio: 'Prof. Pratik Narang (Ph.D.) is a Senior Member of IEEE and an Associate Professor in the Department of CSIS at BITS Pilani, Rajasthan, India. His research focuses on building systems using Artificial Intelligence and Machine Learning for improving existing technologies in Cybersecurity, Computer Vision, and Healthcare. He has executed multiple Sponsored R&D projects (funded by Govt. of India and Industrial organizations) in Applied Deep Learning and Artificial Intelligence, and collaborates with leading universities (NUS, UIC, etc.) and industrial organizations (IBM, NVIDIA, Birdeye, etc.).',
+      bio: 'Pratik Narang is an Associate Professor in the Department of CSIS at BITS Pilani and a Senior Member of IEEE. He works on machine learning for cybersecurity, computer vision and healthcare. He has led sponsored research projects funded by the Government of India and by industry, and collaborates with NUS, UIC, IBM, NVIDIA and Birdeye.',
       interests: [
         'Artificial intelligence',
         'Machine learning',
@@ -1346,7 +1533,7 @@ export const people: PeopleByGroup = {
       role: 'PhD Student',
       photoPath: null,
       isPlaceholderPhoto: true,
-      publicationIds: ['reviewsense-2026', 'gems-tmlr-2026'],
+      publicationIds: ['reviewsense-2026', 'gems-tmlr-2026', 'beyond-sentiment-2026', 'overlap-trust-region-2026'],
     },
     {
       id: 'aniket-upadhyay',
@@ -1372,7 +1559,7 @@ export const people: PeopleByGroup = {
       role: 'Research Assistant',
       photoPath: 'images/team/archit.jpeg',
       isPlaceholderPhoto: false,
-      publicationIds: [],
+      publicationIds: ['beyond-sentiment-2026'],
     },
     {
       id: 'aakash-trivedi',
@@ -1400,11 +1587,23 @@ export const people: PeopleByGroup = {
 
 export const news: readonly NewsItem[] = [
   {
+    id: 'toi-gujarat-police-copilot-2026',
+    date: '2026-10-24',
+    title: 'Our work with Gujarat Police in The Times of India',
+    summary:
+      'A Times of India feature on young people working on public systems in Gujarat covers our AI investigation copilot for Gujarat Police. It helps investigating officers by reading legacy police records and multilingual legal documents. The team is Aakash Trivedi, Archit Agrawal and Aman Akash, with Amit Dua and Dhruv Kumar.',
+    status: 'published',
+    link: {
+      href: 'https://timesofindia.indiatimes.com/city/ahmedabad/sunday-special-gujarat-taps-gen-z-to-rewire-public-systems/articleshow/135175854.cms',
+      label: 'Read the article',
+    },
+  },
+  {
     id: 'birdeye-papers-emnlp-pricai-2026',
     date: '2026-08-26',
-    title: 'Three papers from the BirdEye AI Lab accepted at EMNLP and PRICAI 2026',
+    title: 'Three papers accepted at EMNLP and PRICAI 2026',
     summary:
-      'The papers address pragmatic-form bias in suggestion mining, cost-efficient LLM processing, and the transformation of customer reviews into actionable business recommendations.',
+      'All three come from our work with the BirdEye AI Lab. They cover bias in suggestion-mining benchmarks, lower-cost LLM triage of reviews, and turning customer reviews into business recommendations.',
     status: 'published',
     relatedPublicationIds: [
       'praxis-2026',
@@ -1415,45 +1614,43 @@ export const news: readonly NewsItem[] = [
   {
     id: 'emnlp-2026-anthology-published',
     date: '2026-10',
-    title: 'PRAXIS and Certified Cost-Optimal Triage published in the ACL Anthology (EMNLP 2026)',
-    summary:
-      'Both EMNLP 2026 papers from REALM (Reasoning Engines and Learning Machines) are now published in the ACL Anthology with DOIs (Budapest, October 2026).',
+    title: 'EMNLP 2026 papers now in the ACL Anthology',
+    summary: 'PRAXIS and Certified Cost-Optimal Triage were presented in Budapest and are now in the ACL Anthology.',
     status: 'candidate',
     relatedPublicationIds: ['praxis-2026', 'certified-cost-optimal-triage-2026'],
   },
   {
     id: 'eacl-2026-industry-track-acceptance',
     date: '2026',
-    title: 'Paper accepted at EACL 2026 Industry Track on hybrid supervised-LLM suggestion mining',
+    title: 'Paper accepted at the EACL 2026 Industry Track',
     summary:
-      'Aakash Trivedi, Aniket Upadhyay, Prof. Pratik Narang, Dhruv Kumar, and Praveen Kumar published a hybrid supervised-LLM pipeline for actionable suggestion mining in unstructured customer reviews.',
+      'Aakash Trivedi, Aniket Upadhyay and co-authors describe a pipeline that pairs a supervised model with an LLM to find actionable suggestions in customer reviews.',
     status: 'candidate',
     relatedPublicationIds: ['hybrid-supervised-llm-suggestion-mining-2026'],
   },
   {
     id: 'gems-tmlr-2026-acceptance',
     date: '2026',
-    title: 'GEMS accepted in Transactions on Machine Learning Research (TMLR 2026)',
+    title: 'GEMS accepted in TMLR',
     summary:
-      'Generative Evolutionary Meta-Solver (GEMS) for scalable surrogate-free multi-agent reinforcement learning has been accepted in TMLR 2026.',
+      'Our paper on GEMS, a method for multi-agent reinforcement learning, will appear in Transactions on Machine Learning Research.',
     status: 'candidate',
     relatedPublicationIds: ['gems-tmlr-2026'],
   },
   {
     id: 'aaai-2026-hyperspectral-deepfake',
     date: '2026',
-    title: 'Student abstract on hyperspectral deepfake detection accepted at AAAI 2026',
+    title: 'Student abstract accepted at AAAI 2026',
     summary:
-      'Exposing DeepFakes via Hyperspectral Domain Mapping by Aditya Mehta, Swarnim Chaudhary, Prof. Pratik Narang, and Jagat Sesh Challa was accepted at AAAI 2026.',
+      'Aditya Mehta and Swarnim Chaudhary will present their work on detecting deepfakes using hyperspectral images.',
     status: 'candidate',
     relatedPublicationIds: ['exposing-deepfakes-hyperspectral-2026'],
   },
   {
     id: 'ai-strategy-committee-convener-2025',
     date: '2025-05',
-    title: 'Prof. Pratik Narang appointed Convener of the Institute-wide AI Strategy Development Committee',
-    summary:
-      'Prof. Pratik Narang has been appointed Convener of the AI Strategy Development Committee at BITS Pilani starting May 2025.',
+    title: 'Prof. Pratik Narang to lead the BITS Pilani AI Strategy Development Committee',
+    summary: 'He has convened the institute-wide committee since May 2025.',
     status: 'candidate',
   },
 ];
