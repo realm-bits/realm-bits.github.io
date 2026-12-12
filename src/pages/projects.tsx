@@ -22,7 +22,7 @@ function isDraftSummary(summary: string): boolean {
 export function ProjectsPage() {
   return (
     <>
-      <PageHeader title="Projects" intro="Sponsored research projects currently running in the lab." />
+      <PageHeader title="Projects" />
       <PageBody>
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" role="list">
           {projects.map((project) => {

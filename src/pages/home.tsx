@@ -14,25 +14,28 @@ const recentPapers = [...publications]
   .sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || Number(b.featured) - Number(a.featured))
   .slice(0, 4)
 
-/** Small terrain readout; the engine fills the data-hud cells as the pointer moves. */
+/**
+ * Small terrain readout. LAT and LON are the campus; X and Y are filled in by the engine
+ * (data-hud cells): they follow the ground point under the mouse while it is over the
+ * hero and ease back to the view centre when it leaves.
+ */
 function TerrainHud() {
   const rows: Array<[string, string, string | null]> = [
     ['LAT', CAMPUS_COORDS.lat, null],
     ['LON', CAMPUS_COORDS.lon, null],
-    ['X', '0.00', 'x'],
-    ['Y', '0.00', 'y'],
-    ['H', '0.00', 'h'],
-    ['VIEW', 'PLAN', 'view'],
+    ['LOC', 'PILANI, IN', null],
+    ['X', '  0.00', 'x'],
+    ['Y', '  0.00', 'y'],
   ]
   return (
     <dl
       aria-hidden="true"
-      className="terrain-only absolute top-28 right-6 hidden grid-cols-[3rem_auto] gap-x-3 gap-y-0.5 rounded-lg border bg-background/90 px-3 py-2.5 font-mono text-xs uppercase tracking-widest text-muted-foreground lg:grid"
+      className="terrain-only grid w-fit grid-cols-[2.25rem_auto] gap-x-3 gap-y-0.5 rounded-lg border bg-background/90 px-3 py-2.5 font-mono text-xs uppercase tracking-widest text-muted-foreground shadow-lg shadow-black/30 light:shadow-black/10 lg:absolute lg:top-28 lg:right-6"
     >
       {rows.map(([k, v, key]) => (
         <div key={k} className="contents">
           <dt>{k}</dt>
-          <dd className="text-foreground/85 tabular-nums" data-hud={key ?? undefined}>
+          <dd className="text-right whitespace-pre text-foreground tabular-nums" data-hud={key ?? undefined}>
             {v}
           </dd>
         </div>
@@ -43,14 +46,14 @@ function TerrainHud() {
 
 function Hero() {
   return (
-    <section className="relative isolate flex min-h-[88svh] flex-col overflow-hidden">
+    <section data-hud-zone className="relative isolate flex min-h-[88svh] flex-col overflow-hidden">
       {/* No-WebGL fallback: the campus photo under a navy tint. */}
       <div aria-hidden="true" className="terrain-fallback pointer-events-none absolute inset-0 -z-10">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat grayscale-[35%]"
           style={{ backgroundImage: `url("${HERO_FALLBACK}")` }}
         />
-        <div className="absolute inset-0 bg-[rgba(15,23,42,0.82)]" />
+        <div className="absolute inset-0 bg-background/85" />
       </div>
       {/* Near-solid behind the text on the left; the terrain stays visible on the right. */}
       <div
@@ -71,8 +74,9 @@ function Hero() {
           Reasoning Engines <span className="text-accent">&amp;</span> Learning Machines
         </h1>
         <p className="max-w-xl text-lg leading-relaxed text-foreground/90 text-pretty">
-          {labMetadata.tagline} We work on language models, computer vision, synthetic data, machine
-          learning systems, and AI for cybersecurity and law enforcement.
+          REALM is an AI research group in CSIS led by Prof. Pratik Narang. We build reliable reasoning
+          engines, multimodal and vision systems, synthetic data pipelines, and scalable ML
+          infrastructure—with applications across cybersecurity and public safety.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <a href={href('publications')} className={pillPrimary}>

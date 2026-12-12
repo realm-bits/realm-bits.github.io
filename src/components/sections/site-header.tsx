@@ -1,12 +1,33 @@
 import { useEffect, useRef, useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Menu, Moon, Sun, X } from 'lucide-react'
 import { RealmLogo } from '@/components/brand/realm-logo'
 import { labMetadata } from '@/data/realmData'
 import { href, type Page } from '@/lib/router'
+import { getTheme, setTheme, type Theme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
 const navItems = labMetadata.navigation.main
 const joinItem = labMetadata.navigation.more[0]
+
+/** Sun/moon button that switches between the dark (default) and light themes. */
+function ThemeToggle() {
+  const [theme, setThemeState] = useState<Theme>(getTheme)
+  const next: Theme = theme === 'light' ? 'dark' : 'light'
+  return (
+    <button
+      type="button"
+      className="inline-flex size-11 items-center justify-center rounded-full border border-border text-foreground outline-none transition-colors hover:bg-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/60 lg:size-9"
+      aria-label={`Switch to ${next} mode`}
+      title={`Switch to ${next} mode`}
+      onClick={() => {
+        setTheme(next)
+        setThemeState(next)
+      }}
+    >
+      {theme === 'light' ? <Moon className="size-4" aria-hidden="true" /> : <Sun className="size-4" aria-hidden="true" />}
+    </button>
+  )
+}
 
 const pageOf = (link: string) => link.replace(/^#\//, '') as Page
 
@@ -47,11 +68,12 @@ export function SiteHeader({ page }: { page: Page }) {
   }, [open])
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
+    // theme-dark: the top bar (and its mobile menu) stays dark in the light theme too.
+    <header className="theme-dark pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
       <div
         className={cn(
-          'glass pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full py-2 pr-2 pl-4 transition-shadow duration-300',
-          scrolled && 'shadow-lg shadow-black/30',
+          'glass pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full py-3 pr-3 pl-5 lg:py-4 transition-shadow duration-300',
+          scrolled && 'shadow-lg shadow-black/30 light:shadow-black/10',
         )}
       >
         <a
@@ -82,6 +104,7 @@ export function SiteHeader({ page }: { page: Page }) {
               )
             })}
           </ul>
+          <ThemeToggle />
           {joinItem && (
             <a
               href={joinItem.href}

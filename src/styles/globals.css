@@ -9,6 +9,8 @@
  */
 
 @custom-variant dark (&:is(.dark *));
+/* Styles that apply only in the light theme (html.light). */
+@custom-variant light (&:is(.light *));
 
 /* Base UI exposes open/closed state as data attributes (shadcn/tailwind.css variants). */
 @custom-variant data-open {
@@ -61,7 +63,10 @@
   --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-:root {
+/* .theme-dark re-declares the dark tokens on an element, so it stays dark in the light
+   theme too (used for the top bar). */
+:root,
+.theme-dark {
   color-scheme: dark;
 
   --hero: oklch(0.2 0.035 258);
@@ -94,6 +99,40 @@
   --input: oklch(0.97 0.005 250 / 18%);
   --ring: oklch(0.74 0.15 58);
   --radius: 0.75rem;
+}
+
+/*
+ * Light theme, chosen with the header toggle (html.light, saved in localStorage).
+ * Same hues as the dark theme: navy text on an off-white surface, a deeper orange and
+ * cyan so they keep enough contrast on white. The terrain re-reads these on change.
+ */
+html.light {
+  color-scheme: light;
+
+  --hero: oklch(0.975 0.006 250);
+  --hero-foreground: oklch(0.22 0.035 258);
+  --hero-muted: oklch(0.45 0.03 255);
+  --hero-line: oklch(0.22 0.035 258 / 8%);
+
+  --background: oklch(0.975 0.006 250);
+  --foreground: oklch(0.22 0.035 258);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.035 258);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.035 258);
+  --primary: oklch(0.22 0.035 258);
+  --primary-foreground: oklch(0.98 0.005 250);
+  --secondary: oklch(0.22 0.035 258 / 6%);
+  --secondary-foreground: oklch(0.22 0.035 258);
+  --muted: oklch(0.22 0.035 258 / 6%);
+  --muted-foreground: oklch(0.45 0.03 255);
+  --accent: oklch(0.62 0.17 50);
+  --accent-foreground: oklch(1 0 0);
+  --signal: #0083ad;
+  --destructive: oklch(0.55 0.2 27);
+  --border: oklch(0.22 0.035 258 / 14%);
+  --input: oklch(0.22 0.035 258 / 22%);
+  --ring: oklch(0.62 0.17 50);
 }
 
 @layer base {
@@ -149,6 +188,15 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+  }
+  /* Text inside a .theme-dark element uses its own (dark-theme) foreground colour. */
+  .theme-dark {
+    color: var(--foreground);
+  }
+  /* In the light theme the dark top bar is made near-solid, so the terrain behind it and
+     the light page around it do not muddy the menu text. */
+  html.light .theme-dark .glass {
+    background: color-mix(in oklab, var(--background) 97%, transparent);
   }
 
   /* Dense reading sections: opaque enough to read, terrain still faintly visible. */

@@ -30,6 +30,7 @@ import {
   WebGLRenderer,
 } from 'three'
 import type { Page } from '@/lib/router'
+import { THEME_EVENT } from '@/lib/theme'
 import { publications } from '@/data/realmData'
 import { PILLAR_ORDER } from '@/lib/realm'
 import { terrainStore } from '@/lib/terrain-store'
@@ -284,10 +285,19 @@ export function createTerrainEngine(
   renderer.outputColorSpace = LinearSRGBColorSpace
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.25 : 1.75))
 
-  const bg = cssColor('--background', [0.08, 0.11, 0.17])
-  const fg = cssColor('--foreground', [0.96, 0.97, 0.98])
-  const gold = cssColor('--accent', [0.87, 0.71, 0.35])
-  const cyan = cssColor('--signal', [0, 0.77, 0.94])
+  // Colours come from the CSS theme tokens; applyTheme() below re-reads them on a theme change.
+  const readPalette = () => ({
+    bg: cssColor('--background', [0.08, 0.11, 0.17]),
+    fg: cssColor('--foreground', [0.96, 0.97, 0.98]),
+    gold: cssColor('--accent', [0.87, 0.71, 0.35]),
+    cyan: cssColor('--signal', [0, 0.77, 0.94]),
+  })
+  const { bg, fg, gold, cyan } = readPalette()
+  const isLight = () => document.documentElement.classList.contains('light')
+  // Dark dots on white read much stronger than light dots on navy, so the light theme
+  // draws them fainter to keep text on top of the terrain easy to read.
+  const baseGain = lowPower ? 1.6 : 1
+  const gainFor = () => (isLight() ? baseGain * 0.55 : baseGain)
   renderer.setClearColor(`rgb(${bg.map((v) => Math.round(v * 255)).join(',')})`, 1)
 
   const scene = new Scene()
@@ -335,12 +345,13 @@ export function createTerrainEngine(
     fragmentShader: terrainFragment,
     transparent: true,
     depthWrite: false,
-    blending: AdditiveBlending,
+    // Light dots add up on the dark theme; on the light theme dark dots are layered normally.
+    blending: isLight() ? NormalBlending : AdditiveBlending,
     uniforms: {
       uTime: { value: 0 },
       // Fewer points on phones and low-power devices, so each one is drawn larger and brighter.
       uSize: { value: lowPower ? 2.3 : 1.55 },
-      uGain: { value: lowPower ? 1.6 : 1 },
+      uGain: { value: gainFor() },
       uDpr: { value: renderer.getPixelRatio() },
       uReveal: { value: reduced ? 1 : 0 },
       uLayers: { value: new Vector4(1, 1, 1, 1) },
@@ -398,6 +409,22 @@ export function createTerrainEngine(
   pins.frustumCulled = false
   pins.renderOrder = 1
   scene.add(pins)
+
+  // --- Theme --------------------------------------------------------------------------
+  const applyTheme = () => {
+    const p = readPalette()
+    renderer.setClearColor(`rgb(${p.bg.map((v) => Math.round(v * 255)).join(',')})`, 1)
+    terrainMat.uniforms.uFg.value = p.fg
+    terrainMat.uniforms.uGold.value = p.gold
+    terrainMat.uniforms.uCyan.value = p.cyan
+    terrainMat.uniforms.uGain.value = gainFor()
+    pinMat.uniforms.uFg.value = p.fg
+    pinMat.uniforms.uGold.value = p.gold
+    terrainMat.blending = isLight() ? NormalBlending : AdditiveBlending
+    terrainMat.needsUpdate = true
+    dirty = true
+  }
+  window.addEventListener(THEME_EVENT, applyTheme)
 
   // --- Store → uniforms / attributes --------------------------------------------------
   const layerTarget = new Vector4(1, 1, 1, 1)
@@ -462,13 +489,24 @@ export function createTerrainEngine(
   // --- Pointer (parallax + HUD) -------------------------------------------------------
   const pointer = new Vector2(0, 0)
   let hasPointer = false
+  // True while the mouse is over the hero; the HUD readout follows it only then.
+  let overHudZone = false
   const onPointer = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return
     pointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1)
     hasPointer = true
+    overHudZone = e.target instanceof Element && e.target.closest('[data-hud-zone]') !== null
     dirty = true
   }
+  const onPointerOut = (e: PointerEvent) => {
+    // Leaving the window entirely.
+    if (e.relatedTarget === null) {
+      overHudZone = false
+      dirty = true
+    }
+  }
   window.addEventListener('pointermove', onPointer, { passive: true })
+  document.addEventListener('pointerout', onPointerOut, { passive: true })
 
   const onScroll = () => {
     dirty = true
@@ -478,25 +516,31 @@ export function createTerrainEngine(
   const raycaster = new Raycaster()
   const ground = new Plane(new Vector3(0, 1, 0), 0)
   const hit = new Vector3()
-  let hudTimer = 0
-  const updateHud = (view: View) => {
+  // Fixed-width, signed, two decimals, so the digits never shift as they change.
+  const fmt = (v: number) => {
+    const n = Math.abs(v) < 0.005 ? 0 : v
+    return ((n < 0 ? '-' : ' ') + Math.abs(n).toFixed(2)).padStart(6, ' ')
+  }
+  let hudX = 0
+  let hudY = 0
+  const updateHud = (view: View, dt: number) => {
     const cells = document.querySelectorAll<HTMLElement>('[data-hud]')
     if (cells.length === 0) return
-    let x = view.tx
-    let z = view.tz
-    if (hasPointer) {
+    let tx = view.tx
+    let ty = -view.tz
+    if (overHudZone && hasPointer) {
       raycaster.setFromCamera(pointer, camera)
       if (raycaster.ray.intersectPlane(ground, hit)) {
-        x = hit.x
-        z = hit.z
+        tx = hit.x
+        ty = -hit.z
       }
     }
-    const h = height(x, z)
-    const label = view.fly > 0.5 ? 'FLY-OVER' : view.phi > 1.2 ? 'PLAN' : 'OBLIQUE'
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 9)
+    hudX += (tx - hudX) * k
+    hudY += (ty - hudY) * k
     cells.forEach((el) => {
       const key = el.dataset.hud
-      const text =
-        key === 'x' ? x.toFixed(2) : key === 'y' ? (-z).toFixed(2) : key === 'h' ? h.toFixed(2) : key === 'view' ? label : null
+      const text = key === 'x' ? fmt(hudX) : key === 'y' ? fmt(hudY) : null
       if (text !== null && el.textContent !== text) el.textContent = text
     })
   }
@@ -567,11 +611,7 @@ export function createTerrainEngine(
     pu.uReveal.value = reveal
     pu.uPins.value = current.pins
 
-    hudTimer += dt
-    if (hudTimer > 0.1 || reduced) {
-      hudTimer = 0
-      updateHud(current)
-    }
+    updateHud(current, dt)
 
     renderer.render(scene, camera)
     if (!readyMarked) {
@@ -609,6 +649,8 @@ export function createTerrainEngine(
       ro.disconnect()
       window.removeEventListener('resize', resize)
       window.removeEventListener('pointermove', onPointer)
+      document.removeEventListener('pointerout', onPointerOut)
+      window.removeEventListener(THEME_EVENT, applyTheme)
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', onVisibility)
       canvas.removeEventListener('webglcontextlost', onLost)
