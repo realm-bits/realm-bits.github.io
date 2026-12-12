@@ -210,7 +210,7 @@ export const labMetadata: LabMetadata = {
   location: 'Pilani, Rajasthan, India',
   institutionUrl: 'https://www.bits-pilani.ac.in/',
   contactEmail: 'pratik.narang@pilani.bits-pilani.ac.in',
-  draftNotice: 'Draft site. Some content is still being confirmed.',
+  draftNotice: '',
   socialLinks: {},
   navigation: {
     main: [

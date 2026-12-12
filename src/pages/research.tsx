@@ -43,7 +43,7 @@ export function ResearchPage({ area }: { area: string | null }) {
 
   return (
     <>
-      <PageHeader title="Research" intro="Our work falls into four areas. Select an area to see its papers and projects." />
+      <PageHeader title="Research" />
       <div className="relative isolate">
         <div
           aria-hidden="true"
