@@ -74,9 +74,10 @@ function Hero() {
           Reasoning Engines <span className="text-accent">&amp;</span> Learning Machines
         </h1>
         <p className="max-w-xl text-lg leading-relaxed text-foreground/90 text-pretty">
-          REALM is an AI research group in CSIS led by Prof. Pratik Narang. We build reliable reasoning
-          engines, multimodal and vision systems, synthetic data pipelines, and scalable ML
-          infrastructure—with applications across cybersecurity and public safety.
+          REALM is an AI research group led by Prof. Pratik Narang. Our research covers natural
+          language processing, computer vision and multimodal learning, security and digital forensics,
+          and reinforcement learning and trustworthy AI. We work with government and industry partners
+          on problems in cybersecurity, law enforcement, public safety and customer feedback analysis.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <a href={href('publications')} className={pillPrimary}>
