@@ -33,8 +33,7 @@ export type Application =
   | 'Agriculture'
   | 'Public safety'
   | 'Law enforcement'
-  | 'Civil infrastructure'
-  | 'Sensors and electronics';
+  | 'Civil infrastructure';
 
 export const applicationOrder: readonly Application[] = [
   'Aerial and drone imagery',
@@ -48,7 +47,6 @@ export const applicationOrder: readonly Application[] = [
   'Public safety',
   'Law enforcement',
   'Civil infrastructure',
-  'Sensors and electronics',
 ];
 
 export type PersonGroup =
@@ -143,7 +141,7 @@ export interface Publication {
   readonly anthologyId?: string;
   readonly quartile?: 'Q1' | 'Q2' | 'Q3';
   readonly coreRank?: 'A*' | 'A' | 'B' | 'C';
-  /** Left out for the few papers outside the four areas (e.g. materials or medical reviews). */
+  /** Optional so a paper outside the four areas could still be listed. */
   readonly pillarTag?: ResearchPillarTag;
   /** Another area the paper also appears under, like an arXiv cross-list. */
   readonly secondaryPillarTag?: ResearchPillarTag;
@@ -268,7 +266,7 @@ export const labMetadata: LabMetadata = {
       { label: 'People', href: '#/people' },
       { label: 'News', href: '#/news' },
     ],
-    more: [{ label: 'Join us', href: '#/join' }],
+    more: [{ label: 'Contact us', href: '#/contact' }],
   },
   collaborations: [
     {
@@ -677,103 +675,6 @@ export const publications: readonly Publication[] = [
     booktitle = "Proceedings of IJCNLP-AACL 2026",
     year = "2026",
     doi = "10.18653/2026.aacl-long.6"
-}`,
-  },
-  {
-    id: 'vlm-virality-2025',
-    title: 'Understanding Virality: A Rubric based Vision-Language Model Framework for Short-Form Edutainment Evaluation',
-    authors: ['Arnav A. Gupta', 'Gurekas Singh Sahney', 'Hardik Rathi', 'Abhishek Chandwani', 'Ishaan Gupta', 'Pratik Narang', 'Dhruv Kumar'],
-    venue: 'arXiv preprint',
-    venueType: 'preprint',
-    year: 2025,
-    month: 'Dec',
-    pillarTag: 'Computer vision and multimodal learning',
-    applications: ['Creative media and games'],
-    featured: false,
-    abstract:
-      'Uses vision-language models to extract audiovisual features from YouTube Shorts, groups them into interpretable factors, and trains a light regression model that predicts viewer engagement better than standard quality metrics such as SSIM and FID.',
-    pdfUrl: 'https://arxiv.org/pdf/2512.21402',
-    pageUrl: 'https://arxiv.org/abs/2512.21402',
-    codeUrl: null,
-    bibtex: `@misc{gupta-etal-2025-virality,
-    title = "Understanding Virality: A Rubric based Vision-Language Model Framework for Short-Form Edutainment Evaluation",
-    author = "Gupta, Arnav A. and Sahney, Gurekas Singh and Rathi, Hardik and Chandwani, Abhishek and Gupta, Ishaan and Narang, Pratik and Kumar, Dhruv",
-    year = "2025",
-    eprint = "2512.21402",
-    archivePrefix = "arXiv"
-}`,
-  },
-  {
-    id: 'vlm-spatial-bias-2025',
-    title: 'Investigating Spatial Attention Bias in Vision-Language Models',
-    authors: ['Aryan Chaudhary', 'Sanchit Goyal', 'Pratik Narang', 'Dhruv Kumar'],
-    venue: 'arXiv preprint',
-    venueType: 'preprint',
-    year: 2025,
-    month: 'Dec',
-    pillarTag: 'Computer vision and multimodal learning',
-    secondaryPillarTag: 'Reinforcement learning and trustworthy AI',
-    featured: false,
-    abstract:
-      'Shows that vision-language models describe the left image first in about 97% of side-by-side image pairs, across open and closed models. The bias holds even for a model fine-tuned on Arabic, so reading direction does not explain it.',
-    pdfUrl: 'https://arxiv.org/pdf/2512.18231',
-    pageUrl: 'https://arxiv.org/abs/2512.18231',
-    codeUrl: null,
-    bibtex: `@misc{chaudhary-etal-2025-spatial,
-    title = "Investigating Spatial Attention Bias in Vision-Language Models",
-    author = "Chaudhary, Aryan and Goyal, Sanchit and Narang, Pratik and Kumar, Dhruv",
-    year = "2025",
-    eprint = "2512.18231",
-    archivePrefix = "arXiv"
-}`,
-  },
-  {
-    id: 'llm-pokemon-agents-2025',
-    title: 'Large Language Models as Pokémon Battle Agents: Strategic Play and Content Generation',
-    authors: ['Daksh Jain', 'Aarya Jain', 'Ashutosh Desai', 'Avyakt Verma', 'Ishan Bhanuka', 'Pratik Narang', 'Dhruv Kumar'],
-    venue: 'arXiv preprint',
-    venueType: 'preprint',
-    year: 2025,
-    month: 'Dec',
-    pillarTag: 'Natural language processing',
-    secondaryPillarTag: 'Reinforcement learning and trustworthy AI',
-    applications: ['Creative media and games'],
-    featured: false,
-    abstract:
-      'Tests whether LLMs can play turn-based Pokémon battles from the battle state alone and design balanced new content. Several models are compared on win rate, move choice, latency and token cost, as an alternative to training reinforcement learning agents.',
-    pdfUrl: 'https://arxiv.org/pdf/2512.17308',
-    pageUrl: 'https://arxiv.org/abs/2512.17308',
-    codeUrl: null,
-    bibtex: `@misc{jain-etal-2025-pokemon,
-    title = "Large Language Models as Pok{\\'e}mon Battle Agents: Strategic Play and Content Generation",
-    author = "Jain, Daksh and Jain, Aarya and Desai, Ashutosh and Verma, Avyakt and Bhanuka, Ishan and Narang, Pratik and Kumar, Dhruv",
-    year = "2025",
-    eprint = "2512.17308",
-    archivePrefix = "arXiv"
-}`,
-  },
-  {
-    id: 'character-stable-video-2025',
-    title: 'Lights, Camera, Consistency: A Multistage Pipeline for Character-Stable AI Video Stories',
-    authors: ['Chayan Jain', 'Rishant Sharma', 'Archit Garg', 'Ishan Bhanuka', 'Pratik Narang', 'Dhruv Kumar'],
-    venue: 'arXiv preprint',
-    venueType: 'preprint',
-    year: 2025,
-    month: 'Dec',
-    pillarTag: 'Computer vision and multimodal learning',
-    applications: ['Creative media and games'],
-    featured: false,
-    abstract:
-      'Generates long video stories in stages: an LLM writes a script, a text-to-image model draws each character, and those images anchor the video model scene by scene. Without the image anchors, character consistency collapses. The paper also compares results for Indian and Western themes.',
-    pdfUrl: 'https://arxiv.org/pdf/2512.16954',
-    pageUrl: 'https://arxiv.org/abs/2512.16954',
-    codeUrl: null,
-    bibtex: `@misc{jain-etal-2025-lights-camera,
-    title = "Lights, Camera, Consistency: A Multistage Pipeline for Character-Stable {AI} Video Stories",
-    author = "Jain, Chayan and Sharma, Rishant and Garg, Archit and Bhanuka, Ishan and Narang, Pratik and Kumar, Dhruv",
-    year = "2025",
-    eprint = "2512.16954",
-    archivePrefix = "arXiv"
 }`,
   },
 
@@ -1493,29 +1394,6 @@ export const publications: readonly Publication[] = [
 }`,
   },
   {
-    id: 'mucormycosis-review-jrms-2022',
-    title: 'COVID-19-associated mucormycosis: A review of an emergent epidemic fungal infection in the era of COVID-19 pandemic',
-    authors: ['Vinay Chamola', 'Rasoul Mohammadi', 'Harish Nair', 'Adit Goyal', 'Aarya Patel', 'Vikas Hassija', 'Matteo Bassetti', 'Pratik Narang', 'et al.'],
-    venue: 'Journal of Research in Medical Sciences (JRMS)',
-    venueType: 'journal',
-    year: 2022,
-    pages: '57',
-    quartile: 'Q3',
-    applications: ['Healthcare'],
-    featured: false,
-    pdfUrl: null,
-    pageUrl: null,
-    codeUrl: null,
-    bibtex: `@article{chamola-2022-mucormycosis,
-    title = "COVID-19-associated mucormycosis: A review of an emergent epidemic fungal infection in the era of COVID-19 pandemic",
-    author = "Chamola, Vinay and Mohammadi, Rasoul and Nair, Harish and Goyal, Adit and Patel, Aarya and Hassija, Vikas and Bassetti, Matteo and Narang, Pratik and others",
-    journal = "Journal of Research in Medical Sciences",
-    volume = "27",
-    pages = "57",
-    year = "2022"
-}`,
-  },
-  {
     id: 'deraingan-mtap-2021',
     title: 'DerainGAN: Single image deraining using Wasserstein GAN',
     authors: ['Sahil Yadav', 'Aryan Mehra', 'Honnesh Rohmetra', 'Rahul Ratnakumar', 'Pratik Narang'],
@@ -1754,47 +1632,6 @@ export const publications: readonly Publication[] = [
     volume = "14",
     pages = "1240--1247",
     year = "2020"
-}`,
-  },
-  {
-    id: 'isfet-temperature-drift-ijcta-2019',
-    title: 'Modeling and simulation of temperature drift for ISFET-based pH sensor and its compensation through machine learning techniques',
-    authors: ['Rishabh Bhardwaj', 'Soumendu Sinha', 'Nishad Sahu', 'Sagnik Majumder', 'Pratik Narang', 'Ravindra Mukhiya'],
-    venue: 'International Journal of Circuit Theory and Applications',
-    venueType: 'journal',
-    year: 2019,
-    quartile: 'Q3',
-    applications: ['Sensors and electronics'],
-    featured: false,
-    pdfUrl: null,
-    pageUrl: null,
-    codeUrl: null,
-    bibtex: `@article{bhardwaj-2019-isfet,
-    title = "Modeling and simulation of temperature drift for ISFET-based pH sensor and its compensation through machine learning techniques",
-    author = "Bhardwaj, Rishabh and Sinha, Soumendu and Sahu, Nishad and Majumder, Sagnik and Narang, Pratik and Mukhiya, Ravindra",
-    journal = "International Journal of Circuit Theory and Applications",
-    year = "2019"
-}`,
-  },
-  {
-    id: 'fly-ash-geopolymer-icamms-2024',
-    title: 'Computational Design of Fly Ash Geopolymer Mortar Using Experimental and Attribute Evaluation Approaches',
-    authors: ['Anant Mishra', 'Mukund Lahoti', 'Rishabh Bajpai', 'Pratik Narang', 'Anshuman Srivastava', 'Akshay Sharma'],
-    venue: 'ICAMMS 2024',
-    venueType: 'conference',
-    year: 2024,
-    pages: '471–490',
-    applications: ['Civil infrastructure'],
-    featured: false,
-    pdfUrl: null,
-    pageUrl: null,
-    codeUrl: null,
-    bibtex: `@inproceedings{mishra-2024-fly,
-    title = "Computational Design of Fly Ash Geopolymer Mortar Using Experimental and Attribute Evaluation Approaches",
-    author = "Mishra, Anant and Lahoti, Mukund and Bajpai, Rishabh and Narang, Pratik and Srivastava, Anshuman and Sharma, Akshay",
-    booktitle = "ICAMMS 2024",
-    pages = "471--490",
-    year = "2024"
 }`,
   },
   {

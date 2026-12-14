@@ -13,7 +13,7 @@ import {
   type Publication,
   type ResearchPillarTag,
 } from '@/data/realmData'
-import { FORTHCOMING, inArea, isMember, venueShort, yearLabel } from '@/lib/realm'
+import { FORTHCOMING, inArea, venueShort, yearLabel } from '@/lib/realm'
 import { href } from '@/lib/router'
 import { terrainStore } from '@/lib/terrain-store'
 import { useCopy } from '@/lib/use-copy'
@@ -77,11 +77,22 @@ const applicationOptions = applicationOrder
 
 const datasetPaperIds = new Set(datasets.map((d) => d.relatedPublicationId))
 
-const tagForSlug = (slug: string | null): ResearchPillarTag | null =>
-  researchPillars.find((p) => p.slug === slug)?.tag ?? null
+// Address values may list several, comma-separated (?area=nlp,vision).
+const listParam = (value: string | null): string[] => (value ?? '').split(',').map((v) => v.trim()).filter(Boolean)
 
-const applicationForParam = (value: string | null): Application | null =>
-  applicationOrder.find((a) => a === value) ?? null
+const tagsForParam = (value: string | null): Set<ResearchPillarTag> =>
+  new Set(listParam(value).flatMap((slug) => researchPillars.filter((p) => p.slug === slug).map((p) => p.tag)))
+
+const applicationsForParam = (value: string | null): Set<Application> =>
+  new Set(listParam(value).flatMap((v) => applicationOrder.filter((a) => a === v)))
+
+/** Adds the value if missing, removes it if present. */
+function toggled<T>(set: Set<T>, value: T): Set<T> {
+  const next = new Set(set)
+  if (next.has(value)) next.delete(value)
+  else next.add(value)
+  return next
+}
 
 type FilterPillProps = {
   label: string
@@ -91,6 +102,7 @@ type FilterPillProps = {
 }
 
 function FilterPill({ label, active, onClick, count }: FilterPillProps) {
+  const isAll = label === 'All'
   return (
     <button
       type="button"
@@ -103,6 +115,7 @@ function FilterPill({ label, active, onClick, count }: FilterPillProps) {
           : 'border-border bg-transparent text-foreground/85 hover:border-foreground/40 hover:text-foreground',
       )}
     >
+      {active && !isAll && <Check className="-ml-0.5 size-3.5" aria-hidden="true" />}
       {label}
       {count !== undefined && <span className={cn('text-xs', active ? 'opacity-70' : 'opacity-60')}>{count}</span>}
     </button>
@@ -135,10 +148,10 @@ type PublicationsBrowserProps = {
 
 export function PublicationsBrowser({ area: areaSlug, application: applicationParam, paper }: PublicationsBrowserProps) {
   const [query, setQuery] = useState('')
-  const [area, setArea] = useState<ResearchPillarTag | null>(() => tagForSlug(areaSlug))
-  const [application, setApplication] = useState<Application | null>(() => applicationForParam(applicationParam))
-  const [year, setYear] = useState<string | null>(null)
-  const [venue, setVenue] = useState<string | null>(null)
+  const [areas, setAreas] = useState<Set<ResearchPillarTag>>(() => tagsForParam(areaSlug))
+  const [applications, setApplications] = useState<Set<Application>>(() => applicationsForParam(applicationParam))
+  const [years, setYears] = useState<Set<string>>(() => new Set())
+  const [venues, setVenues] = useState<Set<string>>(() => new Set())
   const [showAllVenues, setShowAllVenues] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [citing, setCiting] = useState<Publication | null>(null)
@@ -149,15 +162,16 @@ export function PublicationsBrowser({ area: areaSlug, application: applicationPa
   const filtered = useMemo(() => {
     const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
     return indexed.filter((p) => {
-      if (area !== null && !inArea(p, area)) return false
-      if (application !== null && !p.applications?.includes(application)) return false
-      if (year !== null && p.yearKey !== year) return false
-      if (venue !== null && p.venueLabel !== venue) return false
+      // Within a row any choice matches; each row narrows the list further.
+      if (areas.size > 0 && ![...areas].some((a) => inArea(p, a))) return false
+      if (applications.size > 0 && !p.applications?.some((a) => applications.has(a))) return false
+      if (years.size > 0 && !years.has(p.yearKey)) return false
+      if (venues.size > 0 && !venues.has(p.venueLabel)) return false
       return terms.every((t) => p.haystack.includes(t))
     })
-  }, [query, area, application, year, venue])
+  }, [query, areas, applications, years, venues])
 
-  const hasFilters = query !== '' || area !== null || application !== null || year !== null || venue !== null
+  const hasFilters = query !== '' || areas.size > 0 || applications.size > 0 || years.size > 0 || venues.size > 0
   const visible = expanded || hasFilters ? filtered : filtered.slice(0, INITIAL_VISIBLE)
   const hiddenCount = filtered.length - visible.length
 
@@ -174,18 +188,18 @@ export function PublicationsBrowser({ area: areaSlug, application: applicationPa
 
   const clearFilters = useCallback(() => {
     setQuery('')
-    setArea(null)
-    setApplication(null)
-    setYear(null)
-    setVenue(null)
+    setAreas(new Set())
+    setApplications(new Set())
+    setYears(new Set())
+    setVenues(new Set())
   }, [])
 
   // The address changed to another area or application (e.g. a link from the Research page).
   useEffect(() => {
-    setArea(tagForSlug(areaSlug))
+    setAreas(tagsForParam(areaSlug))
   }, [areaSlug])
   useEffect(() => {
-    setApplication(applicationForParam(applicationParam))
+    setApplications(applicationsForParam(applicationParam))
   }, [applicationParam])
 
   // Links elsewhere (home, news, research) open #/publications?paper=<id>.
@@ -210,7 +224,7 @@ export function PublicationsBrowser({ area: areaSlug, application: applicationPa
   }, [focusId])
 
   const venueList =
-    showAllVenues || (venue !== null && secondaryVenues.some((v) => v.label === venue)) ? venueOptions : primaryVenues
+    showAllVenues || secondaryVenues.some((v) => venues.has(v.label)) ? venueOptions : primaryVenues
 
   return (
     <div className="flex flex-col gap-6">
@@ -235,34 +249,41 @@ export function PublicationsBrowser({ area: areaSlug, application: applicationPa
         </div>
 
         <div className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">You can pick more than one option in each row.</p>
           <FilterRow label="Area">
-            <FilterPill label="All" active={area === null} onClick={() => setArea(null)} />
+            <FilterPill label="All" active={areas.size === 0} onClick={() => setAreas(new Set())} />
             {researchPillars.map((p) => (
-              <FilterPill key={p.id} label={p.title} active={area === p.tag} onClick={() => setArea(p.tag)} />
+              <FilterPill key={p.id} label={p.title} active={areas.has(p.tag)} onClick={() => setAreas((s) => toggled(s, p.tag))} />
             ))}
           </FilterRow>
           <FilterRow label="Application">
-            <FilterPill label="All" active={application === null} onClick={() => setApplication(null)} />
+            <FilterPill label="All" active={applications.size === 0} onClick={() => setApplications(new Set())} />
             {applicationOptions.map((a) => (
               <FilterPill
                 key={a.label}
                 label={a.label}
                 count={a.count}
-                active={application === a.label}
-                onClick={() => setApplication(a.label)}
+                active={applications.has(a.label)}
+                onClick={() => setApplications((s) => toggled(s, a.label))}
               />
             ))}
           </FilterRow>
           <FilterRow label="Year">
-            <FilterPill label="All" active={year === null} onClick={() => setYear(null)} />
+            <FilterPill label="All" active={years.size === 0} onClick={() => setYears(new Set())} />
             {yearOptions.map((y) => (
-              <FilterPill key={y} label={y} active={year === y} onClick={() => setYear(y)} />
+              <FilterPill key={y} label={y} active={years.has(y)} onClick={() => setYears((s) => toggled(s, y))} />
             ))}
           </FilterRow>
           <FilterRow label="Venue">
-            <FilterPill label="All" active={venue === null} onClick={() => setVenue(null)} />
+            <FilterPill label="All" active={venues.size === 0} onClick={() => setVenues(new Set())} />
             {venueList.map((v) => (
-              <FilterPill key={v.label} label={v.label} count={v.count} active={venue === v.label} onClick={() => setVenue(v.label)} />
+              <FilterPill
+                key={v.label}
+                label={v.label}
+                count={v.count}
+                active={venues.has(v.label)}
+                onClick={() => setVenues((s) => toggled(s, v.label))}
+              />
             ))}
             {secondaryVenues.length > 0 && venueList.length !== venueOptions.length && (
               <button
@@ -361,12 +382,7 @@ export function PublicationsBrowser({ area: areaSlug, application: applicationPa
                       {p.title}
                     </h3>
                     <p className="text-sm leading-relaxed text-muted-foreground">
-                      {p.authors.map((author, i) => (
-                        <span key={`${author}-${i}`}>
-                          <span className={cn(isMember(author) && 'font-medium text-foreground')}>{author}</span>
-                          {i < p.authors.length - 1 && ', '}
-                        </span>
-                      ))}
+                      {p.authors.join(', ')}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       <span className="italic">{p.venue}</span>

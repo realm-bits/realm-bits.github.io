@@ -46,18 +46,6 @@ export function initials(name: string): string {
   return (first + last).toUpperCase()
 }
 
-function nameKey(name: string): string {
-  const parts = plainName(name).toLowerCase().split(/\s+/).filter(Boolean)
-  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1]}` : (parts[0] ?? '')
-}
-
-const memberKeys = new Set(allPeople.map((p) => nameKey(p.name)))
-
-/** True when an author string refers to a current REALM member (first + last name match). */
-export function isMember(author: string): boolean {
-  return memberKeys.has(nameKey(author))
-}
-
 const VENUE_ALIASES: ReadonlyArray<[RegExp, string]> = [
   [/Pending Confirmation/i, 'Forthcoming'],
   [/EMNLP|Empirical Methods in Natural Language Processing/i, 'EMNLP'],

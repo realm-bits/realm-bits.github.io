@@ -84,7 +84,7 @@ function Group({ id, title, empty, children }: { id: string; title: string; empt
 const askForAccess = (
   <>
     Not yet public.{' '}
-    <a href={href('join')} className="text-foreground/90 underline-offset-4 hover:underline">
+    <a href={href('contact')} className="text-foreground/90 underline-offset-4 hover:underline">
       Ask about access
     </a>
   </>

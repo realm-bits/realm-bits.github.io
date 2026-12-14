@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { NewsCards } from '@/components/news-list'
 import { BlockTitle, PageBody, pillChip, pillOutline, pillPrimary } from '@/components/ui/section-heading'
 import { labMetadata, publications, researchPillars } from '@/data/realmData'
-import { CAMPUS_COORDS, assetUrl, isMember, venueShort, yearLabel } from '@/lib/realm'
+import { CAMPUS_COORDS, assetUrl, venueShort, yearLabel } from '@/lib/realm'
 import { href, paperHref } from '@/lib/router'
 import { cn } from '@/lib/utils'
 
@@ -143,12 +143,7 @@ export function HomePage() {
                   {p.title}
                 </a>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  {p.authors.map((a, k) => (
-                    <span key={`${a}-${k}`}>
-                      <span className={cn(isMember(a) && 'font-medium text-foreground')}>{a}</span>
-                      {k < p.authors.length - 1 && ', '}
-                    </span>
-                  ))}
+                  {p.authors.join(', ')}
                 </p>
                 <p className="text-sm text-foreground/80">
                   {venueShort(p)} {yearLabel(p)}
@@ -161,10 +156,10 @@ export function HomePage() {
         <section className="flex flex-col items-start gap-4 rounded-2xl border bg-card p-6 md:flex-row md:items-center md:justify-between md:p-8">
           <div className="flex flex-col gap-1">
             <h2 className="text-xl font-medium">Want to work with us?</h2>
-            <p className="text-muted-foreground">PhD applicants, BITS Pilani students and research partners can get in touch.</p>
+            <p className="text-muted-foreground">Get in touch about our research or working together.</p>
           </div>
-          <a href={href('join')} className={pillPrimary}>
-            Join us
+          <a href={href('contact')} className={pillPrimary}>
+            Contact us
             <span className={pillChip}>
               <ArrowRight className="size-4" aria-hidden="true" />
             </span>

@@ -4,32 +4,16 @@ import { PageBody, PageHeader, pillChip } from '@/components/ui/section-heading'
 import { labMetadata } from '@/data/realmData'
 import { cn } from '@/lib/utils'
 
-const paths = [
-  {
-    role: 'PhD applicant',
-    detail: 'Send your CV and a short note on which of our research areas you would like to work in.',
-  },
-  {
-    role: 'BITS Pilani student',
-    detail: 'For thesis, project or research assistant work, send your CV and tell us what you are looking for.',
-  },
-  {
-    role: 'Industry or academic partner',
-    detail: 'We take on sponsored projects and joint research. Write with a short description of the problem.',
-  },
-]
+type Fields = { name: string; email: string; affiliation: string; message: string }
+type Errors = Partial<Record<'name' | 'email', string>>
 
-type Fields = { name: string; email: string; affiliation: string; path: string; message: string }
-type Errors = Partial<Record<'name' | 'email' | 'path', string>>
-
-const EMPTY: Fields = { name: '', email: '', affiliation: '', path: '', message: '' }
+const EMPTY: Fields = { name: '', email: '', affiliation: '', message: '' }
 
 function validate(f: Fields): Errors {
   const e: Errors = {}
   if (!f.name.trim()) e.name = 'Please enter your name.'
   if (!f.email.trim()) e.email = 'Please enter your email address.'
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'Please enter a valid email address.'
-  if (!f.path) e.path = 'Please choose one.'
   return e
 }
 
@@ -76,7 +60,6 @@ function ContactForm() {
     name: `${uid}-name`,
     email: `${uid}-email`,
     affiliation: `${uid}-affiliation`,
-    path: `${uid}-path`,
     message: `${uid}-message`,
   }
 
@@ -94,23 +77,22 @@ function ContactForm() {
     e.preventDefault()
     const found = validate(fields)
     setErrors(found)
-    setTouched({ name: true, email: true, path: true })
-    const first = (['name', 'email', 'path'] as const).find((k) => found[k])
+    setTouched({ name: true, email: true })
+    const first = (['name', 'email'] as const).find((k) => found[k])
     if (first) {
       document.getElementById(ids[first])?.focus()
       return
     }
-    const subject = `[${labMetadata.acronym}] ${fields.path}: ${fields.name.trim()}`
+    const subject = `[${labMetadata.acronym}] Message from ${fields.name.trim()}`
     const lines = [`Name: ${fields.name.trim()}`, `Email: ${fields.email.trim()}`]
     if (fields.affiliation.trim()) lines.push(`Affiliation: ${fields.affiliation.trim()}`)
-    lines.push(`I am a: ${fields.path}`)
     if (fields.message.trim()) lines.push('', fields.message.trim())
     const body = lines.join('\n')
     window.location.href = `mailto:${labMetadata.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
     setSent(true)
   }
 
-  const errorProps = (key: 'name' | 'email' | 'path') =>
+  const errorProps = (key: 'name' | 'email') =>
     touched[key] && errors[key]
       ? { 'aria-invalid': true as const, 'aria-describedby': `${ids[key]}-error` }
       : { 'aria-invalid': false as const }
@@ -171,36 +153,16 @@ function ContactForm() {
           />
         </Field>
       </div>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field id={ids.path} label="I am a" error={touched.path ? errors.path : undefined}>
-          <select
-            id={ids.path}
-            name="path"
-            className={cn(fieldClass, 'cursor-pointer [&>option]:bg-popover', !fields.path && 'text-muted-foreground')}
-            value={fields.path}
-            onChange={(e) => set('path')(e.target.value)}
-            onBlur={blur('path')}
-            {...errorProps('path')}
-          >
-            <option value="">Choose one</option>
-            {paths.map((p) => (
-              <option key={p.role} value={p.role}>
-                {p.role}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field id={ids.affiliation} label="Organisation" optional>
-          <input
-            id={ids.affiliation}
-            name="affiliation"
-            autoComplete="organization"
-            className={fieldClass}
-            value={fields.affiliation}
-            onChange={(e) => set('affiliation')(e.target.value)}
-          />
-        </Field>
-      </div>
+      <Field id={ids.affiliation} label="Organisation" optional>
+        <input
+          id={ids.affiliation}
+          name="affiliation"
+          autoComplete="organization"
+          className={fieldClass}
+          value={fields.affiliation}
+          onChange={(e) => set('affiliation')(e.target.value)}
+        />
+      </Field>
       <Field id={ids.message} label="Message" optional>
         <textarea
           id={ids.message}
@@ -225,28 +187,19 @@ function ContactForm() {
   )
 }
 
-export function JoinPage() {
+export function ContactPage() {
   const mailto = `mailto:${labMetadata.contactEmail}`
 
   return (
     <>
       <PageHeader
-        title="Join us"
-        intro="We are glad to hear from prospective PhD students, BITS Pilani students and research partners."
+        title="Contact us"
+        intro="Write to us by email or with the form below."
       />
       <PageBody>
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="flex flex-col gap-8">
-            <ul className="flex flex-col">
-              {paths.map((p, i) => (
-                <li key={p.role} className={cn('flex flex-col gap-1 py-5', i > 0 && 'border-t')}>
-                  <h2 className="text-lg font-medium">{p.role}</h2>
-                  <p className="leading-relaxed text-muted-foreground">{p.detail}</p>
-                </li>
-              ))}
-            </ul>
-
-            <dl className="flex flex-col gap-4 border-t pt-6">
+            <dl className="flex flex-col gap-4">
               <div className="flex items-start gap-3">
                 <dt className="sr-only">Email</dt>
                 <Mail className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />

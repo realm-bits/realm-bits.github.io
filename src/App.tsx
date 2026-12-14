@@ -3,7 +3,7 @@ import { SiteFooter } from '@/components/sections/site-footer'
 import { SiteHeader } from '@/components/sections/site-header'
 import { TerrainLayer } from '@/components/three/terrain-layer'
 import { HomePage } from '@/pages/home'
-import { JoinPage } from '@/pages/join'
+import { ContactPage } from '@/pages/contact'
 import { NewsPage } from '@/pages/news'
 import { PeoplePage } from '@/pages/people'
 import { ProjectsPage } from '@/pages/projects'
@@ -21,7 +21,7 @@ const TITLES: Record<Page, string> = {
   resources: 'Datasets, code and demos | REALM, BITS Pilani',
   people: 'People | REALM, BITS Pilani',
   news: 'News | REALM, BITS Pilani',
-  join: 'Join us | REALM, BITS Pilani',
+  contact: 'Contact us | REALM, BITS Pilani',
 }
 
 export function App() {
@@ -68,7 +68,7 @@ export function App() {
         {page === 'resources' && <ResourcesPage />}
         {page === 'people' && <PeoplePage />}
         {page === 'news' && <NewsPage />}
-        {page === 'join' && <JoinPage />}
+        {page === 'contact' && <ContactPage />}
       </main>
       <SiteFooter />
     </>

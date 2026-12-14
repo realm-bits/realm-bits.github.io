@@ -7,7 +7,7 @@ import { getTheme, setTheme, type Theme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
 const navItems = labMetadata.navigation.main
-const joinItem = labMetadata.navigation.more[0]
+const contactItem = labMetadata.navigation.more[0]
 
 /** Sun/moon button that switches between the dark (default) and light themes. */
 function ThemeToggle() {
@@ -105,13 +105,13 @@ export function SiteHeader({ page }: { page: Page }) {
             })}
           </ul>
           <ThemeToggle />
-          {joinItem && (
+          {contactItem && (
             <a
-              href={joinItem.href}
-              aria-current={page === 'join' ? 'page' : undefined}
+              href={contactItem.href}
+              aria-current={page === 'contact' ? 'page' : undefined}
               className="hidden h-9 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/60 sm:inline-flex"
             >
-              {joinItem.label}
+              {contactItem.label}
             </a>
           )}
           <button

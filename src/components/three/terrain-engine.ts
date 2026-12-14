@@ -252,7 +252,7 @@ const PAGE_VIEWS: Record<Page, [View, View]> = {
   resources: [{ ...SIDE, theta: 0.2, tx: 1, tz: 2 }, { ...SIDE, theta: 0.4, tx: 1, tz: 2, dim: 0.6 }],
   people: [{ ...SIDE, theta: -0.55, tx: -2 }, { ...SIDE, theta: -0.8, tx: -2, dim: 0.6 }],
   news: [{ ...SIDE, theta: 1.15, tz: -1 }, { ...SIDE, theta: 1.35, tz: -1, dim: 0.6 }],
-  join: [{ ...SIDE, theta: -1.1, tx: -3, tz: -1 }, { ...SIDE, theta: -1.3, tx: -3, tz: -1, dim: 0.6 }],
+  contact: [{ ...SIDE, theta: -1.1, tx: -3, tz: -1 }, { ...SIDE, theta: -1.3, tx: -3, tz: -1, dim: 0.6 }],
 }
 
 const KEYS = Object.keys(PLAN) as (keyof View)[]
