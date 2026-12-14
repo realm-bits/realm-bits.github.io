@@ -48,9 +48,10 @@ export function PublicationRecord() {
   const conferences = tally(['A*', 'A', 'B', 'C'] as const, (p) => p.coreRank)
 
   return (
-    // Sticky only when the whole column fits below the header, so its bottom is never cut off.
+    // On wide screens the column stays fixed while the paper list scrolls. On a screen
+    // too short for the whole column, it scrolls inside itself instead of being cut off.
     <aside
-      className="order-first grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:order-none xl:flex xl:flex-col xl:items-stretch xl:[@media(min-height:44rem)]:sticky xl:[@media(min-height:44rem)]:top-24"
+      className="order-first grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:order-none xl:sticky xl:top-24 xl:flex xl:max-h-[calc(100dvh-7rem)] xl:flex-col xl:items-stretch xl:overflow-y-auto xl:overscroll-contain xl:[scrollbar-width:thin]"
       aria-label="Publication record"
     >
       <section className="flex flex-col gap-5 rounded-2xl border bg-hero p-5 text-hero-foreground">
