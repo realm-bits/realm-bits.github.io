@@ -2121,6 +2121,7 @@ export const people: PeopleByGroup = {
       links: {
         email: 'pratik.narang@pilani.bits-pilani.ac.in',
         googleScholar: 'https://scholar.google.com/citations?hl=en&user=YyCGRO8AAAAJ',
+        linkedin: 'https://www.linkedin.com/in/pratik-narang/',
       },
       experience: [
         { period: '2023–present', role: 'Associate Professor', organization: 'BITS Pilani' },
@@ -2233,6 +2234,7 @@ export const people: PeopleByGroup = {
       role: 'Research Assistant',
       photoPath: 'images/team/archit.jpeg',
       isPlaceholderPhoto: false,
+      links: { linkedin: 'https://www.linkedin.com/in/archit-agrawal-019040196/' },
       publicationIds: ['beyond-sentiment-2026'],
     },
     {
@@ -2243,6 +2245,7 @@ export const people: PeopleByGroup = {
       role: 'Research Assistant',
       photoPath: 'images/team/aakash.jpeg',
       isPlaceholderPhoto: false,
+      links: { linkedin: 'https://www.linkedin.com/in/aakash-trivedi-at007052000/' },
       publicationIds: [
         'praxis-2026',
         'certified-cost-optimal-triage-2026',
