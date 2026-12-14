@@ -61,7 +61,7 @@ export function App() {
       <main id="main" ref={mainRef} tabIndex={-1} className="relative z-10 outline-none">
         {page === 'home' && <HomePage />}
         {page === 'research' && <ResearchPage area={params.get('area')} />}
-        {page === 'publications' && <PublicationsPage area={params.get('area')} paper={params.get('paper')} />}
+        {page === 'publications' && <PublicationsPage area={params.get('area')} application={params.get('application')} paper={params.get('paper')} />}
         {page === 'projects' && <ProjectsPage />}
         {page === 'people' && <PeoplePage />}
         {page === 'news' && <NewsPage />}

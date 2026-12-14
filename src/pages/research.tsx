@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { PillarDiagram } from '@/components/diagrams'
 import { PageHeader, pillChip, pillPrimary } from '@/components/ui/section-heading'
-import { projects, publications, researchPillars } from '@/data/realmData'
+import { applicationOrder, projects, publications, researchPillars } from '@/data/realmData'
+import { inArea } from '@/lib/realm'
 import { href, paperHref } from '@/lib/router'
 import { cn } from '@/lib/utils'
 
@@ -27,11 +28,24 @@ export function ResearchPage({ area }: { area: string | null }) {
   }, [area])
 
   const active = researchPillars.find((p) => p.id === activeId) ?? researchPillars[0]
-  const papers = publications.filter((p) => p.pillarTag === active.tag)
+  // Papers whose main or second area is this one; main-area papers lead the selection.
+  const papers = publications.filter((p) => inArea(p, active.tag))
   const selected = [...papers]
-    .sort((a, b) => Number(b.featured) - Number(a.featured) || (b.year ?? 9999) - (a.year ?? 9999))
+    .sort(
+      (a, b) =>
+        Number(b.pillarTag === active.tag) - Number(a.pillarTag === active.tag) ||
+        Number(b.featured) - Number(a.featured) ||
+        (b.year ?? 9999) - (a.year ?? 9999),
+    )
     .slice(0, 3)
-  const related = projects.filter((p) => p.pillarTag === active.tag)
+  const related = projects.filter((p) => inArea(p, active.tag))
+  const applications = applicationOrder
+    .map((label) => ({
+      label,
+      count: papers.filter((p) => p.applications?.includes(label)).length,
+      inProject: related.some((p) => p.applications.includes(label)),
+    }))
+    .filter((a) => a.count > 0 || a.inProject)
 
   const select = (id: string) => {
     setActiveId(id)
@@ -114,6 +128,32 @@ export function ResearchPage({ area }: { area: string | null }) {
                   ))}
                 </ul>
               </div>
+
+              {applications.length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-sm text-muted-foreground">Applications</h3>
+                  <ul className="flex flex-wrap gap-2">
+                    {applications.map((a) => (
+                      <li key={a.label}>
+                        {a.count > 0 ? (
+                          <a
+                            href={href('publications', { area: active.slug, application: a.label })}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.07] px-3 py-1 text-sm text-foreground/90 transition-colors hover:bg-foreground/[0.12]"
+                            aria-label={`${a.label}: ${a.count} ${a.count === 1 ? 'paper' : 'papers'}`}
+                          >
+                            {a.label}
+                            <span className="text-xs text-muted-foreground">{a.count}</span>
+                          </a>
+                        ) : (
+                          <span className="inline-flex rounded-full bg-foreground/[0.07] px-3 py-1 text-sm text-foreground/90">
+                            {a.label}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {selected.length > 0 && (
                 <div className="flex flex-col gap-3">

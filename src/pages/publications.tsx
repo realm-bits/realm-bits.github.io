@@ -1,12 +1,14 @@
 import { PublicationsBrowser } from '@/components/sections/publications-browser'
 import { PageBody, PageHeader } from '@/components/ui/section-heading'
 
-export function PublicationsPage({ area, paper }: { area: string | null; paper: string | null }) {
+type PublicationsPageProps = { area: string | null; application: string | null; paper: string | null }
+
+export function PublicationsPage({ area, application, paper }: PublicationsPageProps) {
   return (
     <>
       <PageHeader title="Publications" />
       <PageBody>
-        <PublicationsBrowser area={area} paper={paper} />
+        <PublicationsBrowser area={area} application={application} paper={paper} />
       </PageBody>
     </>
   )

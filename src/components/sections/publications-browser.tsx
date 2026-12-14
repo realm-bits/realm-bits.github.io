@@ -3,8 +3,16 @@ import { Check, ChevronDown, Code2, Copy, ExternalLink, FileText, Quote, Search,
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { BibtexDialog } from '@/components/sections/bibtex-dialog'
-import { publications, researchPillars, type Publication, type ResearchPillarTag } from '@/data/realmData'
-import { FORTHCOMING, isMember, venueShort, yearLabel } from '@/lib/realm'
+import { TagChips } from '@/components/ui/tag-chips'
+import {
+  applicationOrder,
+  publications,
+  researchPillars,
+  type Application,
+  type Publication,
+  type ResearchPillarTag,
+} from '@/data/realmData'
+import { FORTHCOMING, inArea, isMember, venueShort, yearLabel } from '@/lib/realm'
 import { terrainStore } from '@/lib/terrain-store'
 import { useCopy } from '@/lib/use-copy'
 import { cn } from '@/lib/utils'
@@ -28,7 +36,18 @@ const indexed: readonly Indexed[] = [...publications]
       ...p,
       venueLabel,
       yearKey: yearLabel(p),
-      haystack: [p.title, p.venue, venueLabel, p.pillarTag, p.abstract, ...p.authors].join(' ').toLowerCase(),
+      haystack: [
+        p.title,
+        p.venue,
+        venueLabel,
+        p.pillarTag,
+        p.secondaryPillarTag ?? '',
+        ...(p.applications ?? []),
+        p.abstract,
+        ...p.authors,
+      ]
+        .join(' ')
+        .toLowerCase(),
     }
   })
 
@@ -49,8 +68,16 @@ const venueOptions = [...venueCounts.entries()]
 const primaryVenues = venueOptions.filter((v) => v.count >= PRIMARY_VENUE_MIN_COUNT)
 const secondaryVenues = venueOptions.filter((v) => v.count < PRIMARY_VENUE_MIN_COUNT)
 
+// Applications in a fixed order, with how many papers carry each; unused ones are left out.
+const applicationOptions = applicationOrder
+  .map((label) => ({ label, count: indexed.filter((p) => p.applications?.includes(label)).length }))
+  .filter((a) => a.count > 0)
+
 const tagForSlug = (slug: string | null): ResearchPillarTag | null =>
   researchPillars.find((p) => p.slug === slug)?.tag ?? null
+
+const applicationForParam = (value: string | null): Application | null =>
+  applicationOrder.find((a) => a === value) ?? null
 
 type FilterPillProps = {
   label: string
@@ -81,7 +108,7 @@ function FilterPill({ label, active, onClick, count }: FilterPillProps) {
 function FilterRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-start" role="group" aria-label={`Filter by ${label.toLowerCase()}`}>
-      <span className="w-16 shrink-0 pt-1.5 text-sm text-muted-foreground">{label}</span>
+      <span className="w-24 shrink-0 pt-1.5 text-sm text-muted-foreground">{label}</span>
       <div className="flex flex-wrap items-center gap-2">{children}</div>
     </div>
   )
@@ -96,13 +123,16 @@ function rankLabel(p: Publication): string | null {
 type PublicationsBrowserProps = {
   /** Area slug from the address (#/publications?area=…). */
   area: string | null
+  /** Application name from the address (#/publications?application=…). */
+  application: string | null
   /** Paper id from the address (#/publications?paper=…): listed, highlighted and scrolled to. */
   paper: string | null
 }
 
-export function PublicationsBrowser({ area: areaSlug, paper }: PublicationsBrowserProps) {
+export function PublicationsBrowser({ area: areaSlug, application: applicationParam, paper }: PublicationsBrowserProps) {
   const [query, setQuery] = useState('')
   const [area, setArea] = useState<ResearchPillarTag | null>(() => tagForSlug(areaSlug))
+  const [application, setApplication] = useState<Application | null>(() => applicationForParam(applicationParam))
   const [year, setYear] = useState<string | null>(null)
   const [venue, setVenue] = useState<string | null>(null)
   const [showAllVenues, setShowAllVenues] = useState(false)
@@ -115,14 +145,15 @@ export function PublicationsBrowser({ area: areaSlug, paper }: PublicationsBrows
   const filtered = useMemo(() => {
     const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
     return indexed.filter((p) => {
-      if (area !== null && p.pillarTag !== area) return false
+      if (area !== null && !inArea(p, area)) return false
+      if (application !== null && !p.applications?.includes(application)) return false
       if (year !== null && p.yearKey !== year) return false
       if (venue !== null && p.venueLabel !== venue) return false
       return terms.every((t) => p.haystack.includes(t))
     })
-  }, [query, area, year, venue])
+  }, [query, area, application, year, venue])
 
-  const hasFilters = query !== '' || area !== null || year !== null || venue !== null
+  const hasFilters = query !== '' || area !== null || application !== null || year !== null || venue !== null
   const visible = expanded || hasFilters ? filtered : filtered.slice(0, INITIAL_VISIBLE)
   const hiddenCount = filtered.length - visible.length
 
@@ -140,14 +171,18 @@ export function PublicationsBrowser({ area: areaSlug, paper }: PublicationsBrows
   const clearFilters = useCallback(() => {
     setQuery('')
     setArea(null)
+    setApplication(null)
     setYear(null)
     setVenue(null)
   }, [])
 
-  // The address changed to another area (e.g. a link from the Research page).
+  // The address changed to another area or application (e.g. a link from the Research page).
   useEffect(() => {
     setArea(tagForSlug(areaSlug))
   }, [areaSlug])
+  useEffect(() => {
+    setApplication(applicationForParam(applicationParam))
+  }, [applicationParam])
 
   // Links elsewhere (home, news, research) open #/publications?paper=<id>.
   // Make sure the paper is listed (clear filters, expand), then scroll to it.
@@ -200,6 +235,18 @@ export function PublicationsBrowser({ area: areaSlug, paper }: PublicationsBrows
             <FilterPill label="All" active={area === null} onClick={() => setArea(null)} />
             {researchPillars.map((p) => (
               <FilterPill key={p.id} label={p.title} active={area === p.tag} onClick={() => setArea(p.tag)} />
+            ))}
+          </FilterRow>
+          <FilterRow label="Application">
+            <FilterPill label="All" active={application === null} onClick={() => setApplication(null)} />
+            {applicationOptions.map((a) => (
+              <FilterPill
+                key={a.label}
+                label={a.label}
+                count={a.count}
+                active={application === a.label}
+                onClick={() => setApplication(a.label)}
+              />
             ))}
           </FilterRow>
           <FilterRow label="Year">
@@ -320,6 +367,7 @@ export function PublicationsBrowser({ area: areaSlug, paper }: PublicationsBrows
                     <p className="text-sm text-muted-foreground">
                       <span className="italic">{p.venue}</span>
                     </p>
+                    <TagChips area={p.pillarTag} secondArea={p.secondaryPillarTag} applications={p.applications} />
 
                     <details className="group text-sm">
                       <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/60 [&::-webkit-details-marker]:hidden">

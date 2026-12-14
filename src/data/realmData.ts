@@ -20,6 +20,32 @@ export type ResearchPillarTag =
   | 'Security and digital forensics'
   | 'Reinforcement learning and trustworthy AI';
 
+/** Domains the work is applied in. Unlike the four areas, this list can grow. */
+export type Application =
+  | 'Aerial and drone imagery'
+  | 'Connected and autonomous vehicles'
+  | 'Customer feedback analysis'
+  | 'Misinformation and synthetic media'
+  | 'Cybersecurity'
+  | 'Creative media and games'
+  | 'Healthcare'
+  | 'Agriculture'
+  | 'Public safety'
+  | 'Law enforcement';
+
+export const applicationOrder: readonly Application[] = [
+  'Aerial and drone imagery',
+  'Connected and autonomous vehicles',
+  'Customer feedback analysis',
+  'Misinformation and synthetic media',
+  'Cybersecurity',
+  'Creative media and games',
+  'Healthcare',
+  'Agriculture',
+  'Public safety',
+  'Law enforcement',
+];
+
 export type PersonGroup =
   | 'PI'
   | 'PhD'
@@ -104,6 +130,9 @@ export interface Publication {
   readonly quartile?: 'Q1' | 'Q2' | 'Q3';
   readonly coreRank?: 'A*' | 'A' | 'B' | 'C';
   readonly pillarTag: ResearchPillarTag;
+  /** Another area the paper also appears under, like an arXiv cross-list. */
+  readonly secondaryPillarTag?: ResearchPillarTag;
+  readonly applications?: readonly Application[];
   readonly featured: boolean;
   readonly abstract: string;
   readonly summary?: string;
@@ -123,7 +152,8 @@ export interface Project {
   readonly duration: string;
   readonly status: 'ongoing';
   readonly pillarTag: ResearchPillarTag;
-  readonly areas: readonly string[];
+  readonly secondaryPillarTag?: ResearchPillarTag;
+  readonly applications: readonly Application[];
   readonly summary: string;
   readonly imagePath: string | null;
 }
@@ -356,6 +386,7 @@ export const publications: readonly Publication[] = [
     doi: '10.18653/2026.findings-emnlp.741',
     anthologyId: '2026.findings-emnlp.741',
     pillarTag: 'Natural language processing',
+    applications: ['Customer feedback analysis'],
     featured: true,
     abstract:
       'Suggestion mining is not a binary task: models handle different pragmatic forms of a suggestion (direct, optative, interrogative, conditional) unevenly. This paper introduces PRAXIS, an English consumer-review benchmark with an LLM-labelled silver corpus of 174,860 reviews across 68 industries and a human-labelled gold set of 15,000 examples. Instruction-tuned LLMs beat encoders on binary macro-F1, while RoBERTa-large leads on conditional-form recall, and a QLoRA-tuned Qwen2.5-7B recovers that recall. The benchmark is presented as a measurement instrument rather than a leaderboard.',
@@ -404,6 +435,7 @@ export const publications: readonly Publication[] = [
     doi: '10.18653/2026.emnlp-industry.248',
     anthologyId: '2026.emnlp-industry.248',
     pillarTag: 'Natural language processing',
+    applications: ['Customer feedback analysis'],
     featured: true,
     abstract:
       'Production review pipelines must choose between sending every item to a costly LLM and trusting a cheap classifier whose error is uncontrolled. This paper introduces a certified triage layer where a calibration step identifies where the classifier may act alone while keeping error below an operator-set target alpha, escalating the remainder. On a gold set of 14,995 reviews across 68 industry categories, it handles 74–93% of the stream automatically at certified error for alpha in {2, 4, 5, 10}%. Cost-sensitive training lowers the certifiable error floor to 0.39%. Across 13 open-weight LLMs (20B–675B), 11 detect suggestions less accurately than the fine-tuned 435M encoder, and the best LLM oracle still errs 21.5% of the time on the deferred slice.',
@@ -450,6 +482,7 @@ export const publications: readonly Publication[] = [
     venueType: 'conference',
     year: 2026,
     pillarTag: 'Natural language processing',
+    applications: ['Customer feedback analysis'],
     featured: true,
     abstract:
       'ReviewSense combines clustering, LLM adaptation, and expert evaluation to convert unstructured customer reviews into targeted, business-facing recommendations.',
@@ -482,6 +515,7 @@ export const publications: readonly Publication[] = [
     pages: '823–836',
     coreRank: 'A',
     pillarTag: 'Natural language processing',
+    applications: ['Customer feedback analysis'],
     featured: false,
     abstract:
       'Presents a hybrid supervised and large language model pipeline designed for scalable, actionable suggestion mining from unstructured customer reviews.',
@@ -587,6 +621,7 @@ export const publications: readonly Publication[] = [
     year: 2026,
     month: 'Jan',
     pillarTag: 'Natural language processing',
+    applications: ['Customer feedback analysis'],
     featured: false,
     abstract:
       'Splits review-to-advice generation across several LLM agents: compressing the reviews, identifying problems, drafting advice, scoring it and routing by cost. On Yelp reviews from three service domains it gives more actionable, relevant and less repetitive advice than a single LLM prompt, and people preferred its recommendations.',
@@ -610,6 +645,7 @@ export const publications: readonly Publication[] = [
     venueType: 'conference',
     year: 2026,
     pillarTag: 'Natural language processing',
+    applications: ['Healthcare'],
     featured: false,
     abstract:
       'Hindi speech recognition degrades sharply on noisy phone calls from rural health and agriculture helplines. The paper adapts the model on the device itself, so audio never leaves it, and shows that replaying data from several domains recovers much of the accuracy while limiting forgetting.',
@@ -634,6 +670,7 @@ export const publications: readonly Publication[] = [
     year: 2025,
     month: 'Dec',
     pillarTag: 'Computer vision and multimodal learning',
+    applications: ['Creative media and games'],
     featured: false,
     abstract:
       'Uses vision-language models to extract audiovisual features from YouTube Shorts, groups them into interpretable factors, and trains a light regression model that predicts viewer engagement better than standard quality metrics such as SSIM and FID.',
@@ -657,6 +694,7 @@ export const publications: readonly Publication[] = [
     year: 2025,
     month: 'Dec',
     pillarTag: 'Computer vision and multimodal learning',
+    secondaryPillarTag: 'Reinforcement learning and trustworthy AI',
     featured: false,
     abstract:
       'Shows that vision-language models describe the left image first in about 97% of side-by-side image pairs, across open and closed models. The bias holds even for a model fine-tuned on Arabic, so reading direction does not explain it.',
@@ -679,7 +717,9 @@ export const publications: readonly Publication[] = [
     venueType: 'preprint',
     year: 2025,
     month: 'Dec',
-    pillarTag: 'Reinforcement learning and trustworthy AI',
+    pillarTag: 'Natural language processing',
+    secondaryPillarTag: 'Reinforcement learning and trustworthy AI',
+    applications: ['Creative media and games'],
     featured: false,
     abstract:
       'Tests whether LLMs can play turn-based Pokémon battles from the battle state alone and design balanced new content. Several models are compared on win rate, move choice, latency and token cost, as an alternative to training reinforcement learning agents.',
@@ -703,6 +743,7 @@ export const publications: readonly Publication[] = [
     year: 2025,
     month: 'Dec',
     pillarTag: 'Computer vision and multimodal learning',
+    applications: ['Creative media and games'],
     featured: false,
     abstract:
       'Generates long video stories in stages: an LLM writes a script, a text-to-image model draws each character, and those images anchor the video model scene by scene. Without the image anchors, character consistency collapses. The paper also compares results for Indian and Western themes.',
@@ -724,10 +765,12 @@ export const publications: readonly Publication[] = [
     title:
       'FAST-IDS: A Fast Two-Stage Intrusion Detection System with Hybrid Compression for Real-Time Threat Detection in Connected and Autonomous Vehicles',
     authors: ['Devika S', 'Vishnu Hari', 'Pratik Narang', 'Tejasvi Alladi', 'Vinay Chamola'],
-    venue: 'Indexed Journal (Venue Pending Confirmation)',
+    venue: 'IEEE Transactions on Intelligent Transportation Systems (IEEE T-ITS)',
     venueType: 'journal',
-    year: null,
+    year: 2026,
+    quartile: 'Q1',
     pillarTag: 'Security and digital forensics',
+    applications: ['Cybersecurity', 'Connected and autonomous vehicles'],
     featured: false,
     abstract:
       'Proposes a fast two-stage intrusion detection system using hybrid compression for real-time threat detection in connected and autonomous vehicles.',
@@ -737,8 +780,8 @@ export const publications: readonly Publication[] = [
     bibtex: `@article{devika-fast-ids,
     title = "{FAST-IDS}: A Fast Two-Stage Intrusion Detection System with Hybrid Compression for Real-Time Threat Detection in Connected and Autonomous Vehicles",
     author = "S, Devika and Hari, Vishnu and Narang, Pratik and Alladi, Tejasvi and Chamola, Vinay",
-    journal = "TBD",
-    year = "TBD"
+    journal = "IEEE Transactions on Intelligent Transportation Systems",
+    year = "2026"
 }`,
   },
   {
@@ -752,6 +795,7 @@ export const publications: readonly Publication[] = [
     pages: '104279',
     quartile: 'Q1',
     pillarTag: 'Security and digital forensics',
+    applications: ['Cybersecurity', 'Connected and autonomous vehicles'],
     featured: false,
     abstract:
       'Introduces a federated lightweight transformer architecture for fast and robust Controller Area Network (CAN) bus intrusion detection.',
@@ -777,6 +821,7 @@ export const publications: readonly Publication[] = [
     year: 2026,
     quartile: 'Q1',
     pillarTag: 'Security and digital forensics',
+    applications: ['Cybersecurity', 'Connected and autonomous vehicles'],
     featured: false,
     abstract:
       'Presents a fast, federated, and secure transformer framework for lightweight intrusion detection in connected and autonomous vehicles.',
@@ -854,6 +899,8 @@ export const publications: readonly Publication[] = [
     doi: '10.1007/s11042-024-19160-5',
     quartile: 'Q1',
     pillarTag: 'Computer vision and multimodal learning',
+    secondaryPillarTag: 'Natural language processing',
+    applications: ['Creative media and games'],
     featured: false,
     abstract:
       'Investigates music genre classification using multimodal Spectro-Lyrical Embeddings for Music (SLEM) combining audio spectrograms and lyrical representations.',
@@ -882,6 +929,7 @@ export const publications: readonly Publication[] = [
     doi: '10.1109/TVT.2024.3388591',
     quartile: 'Q1',
     pillarTag: 'Security and digital forensics',
+    applications: ['Cybersecurity', 'Connected and autonomous vehicles'],
     featured: false,
     abstract:
       'Proposes VADGAN, an unsupervised generative adversarial network framework for enhanced anomaly detection in connected and autonomous vehicles.',
@@ -934,6 +982,7 @@ export const publications: readonly Publication[] = [
     pages: '28203',
     quartile: 'Q1',
     pillarTag: 'Computer vision and multimodal learning',
+    applications: ['Agriculture'],
     featured: false,
     abstract:
       'Integrates deep learning for visual question answering in agricultural disease diagnostics with a case study on wheat rust.',
@@ -960,6 +1009,7 @@ export const publications: readonly Publication[] = [
     pages: '1–27',
     quartile: 'Q2',
     pillarTag: 'Computer vision and multimodal learning',
+    applications: ['Healthcare'],
     featured: false,
     abstract:
       'Surveys AI-enabled remote monitoring of vital signs for COVID-19, examining methods, prospects, and deployment challenges.',
@@ -1010,6 +1060,8 @@ export const publications: readonly Publication[] = [
     year: 2022,
     quartile: 'Q1',
     pillarTag: 'Natural language processing',
+    secondaryPillarTag: 'Security and digital forensics',
+    applications: ['Misinformation and synthetic media'],
     featured: false,
     abstract:
       'Investigates generalized fake news detection on social media using a multichannel deep neural network architecture.',
@@ -1033,6 +1085,7 @@ export const publications: readonly Publication[] = [
     pages: '1–5',
     quartile: 'Q1',
     pillarTag: 'Computer vision and multimodal learning',
+    applications: ['Aerial and drone imagery'],
     featured: false,
     abstract:
       'Presents a multi-feature fusion deep neural network for low-light image enhancement in unmanned aerial vehicles (UAVs).',
@@ -1058,6 +1111,7 @@ export const publications: readonly Publication[] = [
     pages: '4277–4286',
     quartile: 'Q1',
     pillarTag: 'Computer vision and multimodal learning',
+    applications: ['Aerial and drone imagery'],
     featured: false,
     abstract:
       'Introduces DroneSegNet for robust aerial semantic segmentation in UAV-based Internet of Things applications.',
@@ -1084,6 +1138,8 @@ export const publications: readonly Publication[] = [
     pages: '771–782',
     quartile: 'Q1',
     pillarTag: 'Natural language processing',
+    secondaryPillarTag: 'Security and digital forensics',
+    applications: ['Misinformation and synthetic media'],
     featured: false,
     abstract:
       'Proposes AENeT, an attention-enabled neural architecture leveraging contextual features for fake news detection.',
@@ -1109,6 +1165,8 @@ export const publications: readonly Publication[] = [
     pages: '1–24',
     quartile: 'Q1',
     pillarTag: 'Natural language processing',
+    secondaryPillarTag: 'Security and digital forensics',
+    applications: ['Misinformation and synthetic media'],
     featured: false,
     abstract:
       'Introduces FakeBERT, a BERT-based deep learning framework for detecting fake news across social media platforms.',
@@ -1135,6 +1193,7 @@ export const publications: readonly Publication[] = [
     pages: '4256–4266',
     quartile: 'Q1',
     pillarTag: 'Computer vision and multimodal learning',
+    applications: ['Connected and autonomous vehicles'],
     featured: false,
     abstract:
       'Presents ReViewNet, a fast and resource-optimized neural network enabling safe autonomous driving under hazy weather conditions.',
@@ -1160,6 +1219,7 @@ export const publications: readonly Publication[] = [
     pages: '1–10',
     quartile: 'Q1',
     pillarTag: 'Computer vision and multimodal learning',
+    applications: ['Aerial and drone imagery', 'Public safety'],
     featured: false,
     abstract:
       'Examines drone-based surveillance systems and communication architectures for search and rescue operations in natural disasters.',
@@ -1186,6 +1246,8 @@ export const publications: readonly Publication[] = [
     year: 2026,
     coreRank: 'A*',
     pillarTag: 'Security and digital forensics',
+    secondaryPillarTag: 'Computer vision and multimodal learning',
+    applications: ['Misinformation and synthetic media'],
     featured: false,
     abstract:
       'Explores hyperspectral domain mapping as a representation for detecting manipulated deepfake media.',
@@ -1208,6 +1270,8 @@ export const publications: readonly Publication[] = [
     year: 2024,
     coreRank: 'B',
     pillarTag: 'Computer vision and multimodal learning',
+    secondaryPillarTag: 'Security and digital forensics',
+    applications: ['Misinformation and synthetic media'],
     featured: false,
     abstract:
       'Presents LDFaceNet, a latent diffusion-based network for high-fidelity synthetic facial media generation.',
@@ -1231,6 +1295,7 @@ export const publications: readonly Publication[] = [
     year: 2024,
     coreRank: 'B',
     pillarTag: 'Reinforcement learning and trustworthy AI',
+    secondaryPillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Enhances fairness in facial emotion recognition through latent space alignment across demographic groups.',
@@ -1254,6 +1319,7 @@ export const publications: readonly Publication[] = [
     year: 2024,
     coreRank: 'A*',
     pillarTag: 'Reinforcement learning and trustworthy AI',
+    secondaryPillarTag: 'Computer vision and multimodal learning',
     featured: false,
     abstract:
       'Introduces FAIR-FER, a latent alignment approach for mitigating demographic bias in facial expression recognition.',
@@ -1277,6 +1343,7 @@ export const publications: readonly Publication[] = [
     year: 2023,
     coreRank: 'A*',
     pillarTag: 'Computer vision and multimodal learning',
+    applications: ['Aerial and drone imagery'],
     featured: false,
     abstract:
       'Proposes LVRNet, a lightweight neural network for restoring aerial imagery captured under low-visibility conditions.',
@@ -1299,6 +1366,7 @@ export const publications: readonly Publication[] = [
     venueType: 'workshop',
     year: 2023,
     pillarTag: 'Computer vision and multimodal learning',
+    applications: ['Aerial and drone imagery'],
     featured: false,
     abstract:
       'Presents a fast, lightweight UAV-based road image enhancement method for diverse low-visibility environments.',
@@ -1321,6 +1389,7 @@ export const publications: readonly Publication[] = [
     year: 2021,
     coreRank: 'A',
     pillarTag: 'Computer vision and multimodal learning',
+    applications: ['Aerial and drone imagery'],
     featured: false,
     abstract:
       'Proposes a domain-aware unsupervised hyperspectral reconstruction method for aerial image dehazing.',
@@ -1366,6 +1435,7 @@ export const publications: readonly Publication[] = [
     year: 2021,
     coreRank: 'A*',
     pillarTag: 'Computer vision and multimodal learning',
+    applications: ['Aerial and drone imagery'],
     featured: false,
     abstract:
       'Improves aerial instance segmentation in dark conditions using self-supervised low-light image enhancement.',
@@ -1394,7 +1464,7 @@ export const projects: readonly Project[] = [
     duration: 'April 2026–March 2027',
     status: 'ongoing',
     pillarTag: 'Natural language processing',
-    areas: ['law-enforcement', 'natural-language-processing'],
+    applications: ['Law enforcement'],
     summary: 'Draft placeholder — detailed public description requires faculty confirmation.',
     imagePath: null,
   },
@@ -1405,7 +1475,8 @@ export const projects: readonly Project[] = [
     duration: 'April 2026–March 2029',
     status: 'ongoing',
     pillarTag: 'Security and digital forensics',
-    areas: ['cybersecurity', 'trustworthy-cost-efficient-ai'],
+    secondaryPillarTag: 'Reinforcement learning and trustworthy AI',
+    applications: ['Cybersecurity'],
     summary: 'Draft placeholder — detailed public description requires faculty confirmation.',
     imagePath: null,
   },
@@ -1416,7 +1487,7 @@ export const projects: readonly Project[] = [
     duration: 'March 2024–March 2027',
     status: 'ongoing',
     pillarTag: 'Natural language processing',
-    areas: ['enterprise-feedback-analytics', 'natural-language-processing'],
+    applications: ['Customer feedback analysis'],
     summary: 'Draft placeholder — detailed public description requires faculty confirmation.',
     imagePath: null,
   },
