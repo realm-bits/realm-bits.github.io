@@ -81,7 +81,7 @@ export function SiteHeader({ page }: { page: Page }) {
           aria-label="REALM, BITS Pilani: home"
           className="flex items-center rounded-full text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/60"
         >
-          <RealmLogo compact />
+          <RealmLogo compact label={null} />
         </a>
 
         <nav aria-label="Main" className="flex items-center gap-2">

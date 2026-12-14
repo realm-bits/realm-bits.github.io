@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Check, ChevronDown, Code2, Copy, ExternalLink, FileText, Quote, Search, Star } from 'lucide-react'
+import { Check, ChevronDown, Code2, Copy, Database, ExternalLink, FileText, Quote, Search, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { BibtexDialog } from '@/components/sections/bibtex-dialog'
 import { TagChips } from '@/components/ui/tag-chips'
 import {
   applicationOrder,
+  datasets,
   publications,
   researchPillars,
   type Application,
@@ -13,6 +14,7 @@ import {
   type ResearchPillarTag,
 } from '@/data/realmData'
 import { FORTHCOMING, inArea, isMember, venueShort, yearLabel } from '@/lib/realm'
+import { href } from '@/lib/router'
 import { terrainStore } from '@/lib/terrain-store'
 import { useCopy } from '@/lib/use-copy'
 import { cn } from '@/lib/utils'
@@ -72,6 +74,8 @@ const secondaryVenues = venueOptions.filter((v) => v.count < PRIMARY_VENUE_MIN_C
 const applicationOptions = applicationOrder
   .map((label) => ({ label, count: indexed.filter((p) => p.applications?.includes(label)).length }))
   .filter((a) => a.count > 0)
+
+const datasetPaperIds = new Set(datasets.map((d) => d.relatedPublicationId))
 
 const tagForSlug = (slug: string | null): ResearchPillarTag | null =>
   researchPillars.find((p) => p.slug === slug)?.tag ?? null
@@ -369,6 +373,7 @@ export function PublicationsBrowser({ area: areaSlug, application: applicationPa
                     </p>
                     <TagChips area={p.pillarTag} secondArea={p.secondaryPillarTag} applications={p.applications} />
 
+                    {p.abstract && (
                     <details className="group text-sm">
                       <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/60 [&::-webkit-details-marker]:hidden">
                         <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
@@ -376,6 +381,7 @@ export function PublicationsBrowser({ area: areaSlug, application: applicationPa
                       </summary>
                       <p className="mt-2 max-w-prose leading-relaxed text-foreground/85">{p.abstract}</p>
                     </details>
+                    )}
 
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       {p.pdfUrl && (
@@ -414,6 +420,18 @@ export function PublicationsBrowser({ area: areaSlug, application: applicationPa
                         >
                           <Code2 data-icon="inline-start" />
                           Code
+                        </Button>
+                      )}
+                      {datasetPaperIds.has(p.id) && (
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          className="rounded-full"
+                          nativeButton={false}
+                          render={<a href={href('resources')} aria-label={`Dataset from ${p.title}`} />}
+                        >
+                          <Database data-icon="inline-start" />
+                          Dataset
                         </Button>
                       )}
                       <Button

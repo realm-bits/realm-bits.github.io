@@ -106,6 +106,6 @@ export const ALL_PILLARS: PillarSet = new Set(PILLAR_ORDER)
 export const CAMPUS_COORDS = { lat: '28.3639° N', lon: '75.5870° E' } as const
 
 /** A paper or project belongs to an area through its main area or its second area. */
-export function inArea(item: { pillarTag: ResearchPillarTag; secondaryPillarTag?: ResearchPillarTag }, tag: ResearchPillarTag): boolean {
+export function inArea(item: { pillarTag?: ResearchPillarTag; secondaryPillarTag?: ResearchPillarTag }, tag: ResearchPillarTag): boolean {
   return item.pillarTag === tag || item.secondaryPillarTag === tag
 }

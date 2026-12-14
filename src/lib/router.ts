@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
  * Hash routing (#/research, #/publications?area=…), so the site keeps working on
  * GitHub Pages under any sub-path without server rewrites.
  */
-export const PAGES = ['home', 'research', 'publications', 'projects', 'people', 'news', 'join'] as const
+export const PAGES = ['home', 'research', 'publications', 'projects', 'resources', 'people', 'news', 'join'] as const
 export type Page = (typeof PAGES)[number]
 
 export type Route = { page: Page; params: URLSearchParams }

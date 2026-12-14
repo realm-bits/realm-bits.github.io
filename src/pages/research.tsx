@@ -173,14 +173,14 @@ export function ResearchPage({ area }: { area: string | null }) {
 
               {related.length > 0 && (
                 <div className="flex flex-col gap-3">
-                  <h3 className="text-sm text-muted-foreground">Ongoing projects</h3>
+                  <h3 className="text-sm text-muted-foreground">Projects</h3>
                   <ul className="flex flex-col gap-3">
                     {related.map((p) => (
                       <li key={p.id} className="flex flex-col gap-0.5 leading-snug">
                         <a href={href('projects')} className="hover:underline hover:underline-offset-4">
                           {p.title}
                         </a>
-                        <span className="text-sm text-muted-foreground">{p.agency}</span>
+                        <span className="text-sm text-muted-foreground">{p.agency}{p.status === 'completed' && ' · Completed'}</span>
                       </li>
                     ))}
                   </ul>

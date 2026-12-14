@@ -9,6 +9,7 @@ import { PeoplePage } from '@/pages/people'
 import { ProjectsPage } from '@/pages/projects'
 import { PublicationsPage } from '@/pages/publications'
 import { ResearchPage } from '@/pages/research'
+import { ResourcesPage } from '@/pages/resources'
 import { useRoute, type Page } from '@/lib/router'
 import { terrainStore } from '@/lib/terrain-store'
 
@@ -17,6 +18,7 @@ const TITLES: Record<Page, string> = {
   research: 'Research | REALM, BITS Pilani',
   publications: 'Publications | REALM, BITS Pilani',
   projects: 'Projects | REALM, BITS Pilani',
+  resources: 'Datasets, code and demos | REALM, BITS Pilani',
   people: 'People | REALM, BITS Pilani',
   news: 'News | REALM, BITS Pilani',
   join: 'Join us | REALM, BITS Pilani',
@@ -63,6 +65,7 @@ export function App() {
         {page === 'research' && <ResearchPage area={params.get('area')} />}
         {page === 'publications' && <PublicationsPage area={params.get('area')} application={params.get('application')} paper={params.get('paper')} />}
         {page === 'projects' && <ProjectsPage />}
+        {page === 'resources' && <ResourcesPage />}
         {page === 'people' && <PeoplePage />}
         {page === 'news' && <NewsPage />}
         {page === 'join' && <JoinPage />}

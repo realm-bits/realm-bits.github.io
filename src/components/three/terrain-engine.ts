@@ -249,6 +249,7 @@ const PAGE_VIEWS: Record<Page, [View, View]> = {
   research: [{ ...OBLIQUE_A, pins: 0 }, { ...OBLIQUE_B, pins: 0 }],
   publications: [FLY_A, FLY_B],
   projects: [SIDE, { ...SIDE, theta: 0.8, dim: 0.6 }],
+  resources: [{ ...SIDE, theta: 0.2, tx: 1, tz: 2 }, { ...SIDE, theta: 0.4, tx: 1, tz: 2, dim: 0.6 }],
   people: [{ ...SIDE, theta: -0.55, tx: -2 }, { ...SIDE, theta: -0.8, tx: -2, dim: 0.6 }],
   news: [{ ...SIDE, theta: 1.15, tz: -1 }, { ...SIDE, theta: 1.35, tz: -1, dim: 0.6 }],
   join: [{ ...SIDE, theta: -1.1, tx: -3, tz: -1 }, { ...SIDE, theta: -1.3, tx: -3, tz: -1, dim: 0.6 }],
@@ -372,7 +373,7 @@ export function createTerrainEngine(
   const pinIds = publications.map((p) => p.id)
   const pinPos = new Float32Array(pinIds.length * 3)
   publications.forEach((p, k) => {
-    const seed = SEEDS[Math.max(0, PILLAR_ORDER.indexOf(p.pillarTag))]
+    const seed = SEEDS[p.pillarTag ? Math.max(0, PILLAR_ORDER.indexOf(p.pillarTag)) : 0]
     const pr = mulberry32(hashString(p.id))
     const angle = pr() * Math.PI * 2
     const radius = 0.9 + pr() * 3.1
