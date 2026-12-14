@@ -48,7 +48,11 @@ export function PublicationRecord() {
   const conferences = tally(['A*', 'A', 'B', 'C'] as const, (p) => p.coreRank)
 
   return (
-    <aside className="order-first grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:order-none xl:sticky xl:top-28 xl:flex xl:flex-col" aria-label="Publication record">
+    // Sticky only when the whole column fits below the header, so its bottom is never cut off.
+    <aside
+      className="order-first grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:order-none xl:flex xl:flex-col xl:items-stretch xl:[@media(min-height:44rem)]:sticky xl:[@media(min-height:44rem)]:top-24"
+      aria-label="Publication record"
+    >
       <section className="flex flex-col gap-5 rounded-2xl border bg-hero p-5 text-hero-foreground">
         <div className="flex flex-col gap-1">
           <h2 className="text-xs font-medium uppercase tracking-[0.18em] text-hero-muted">Publication record</h2>
