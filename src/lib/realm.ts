@@ -25,7 +25,7 @@ export const GROUP_LABELS: Record<PersonGroup, string> = {
   PhD: 'PhD Scholars',
   ResearchAssistants: 'Research Assistants',
   Masters: "Master's Students",
-  Undergraduates: 'Undergraduate Researchers',
+  Undergraduates: 'Student Researchers',
   Alumni: 'Alumni',
 }
 

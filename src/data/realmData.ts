@@ -2254,8 +2254,39 @@ export const people: PeopleByGroup = {
     },
   ],
   Masters: [],
-  Undergraduates: [],
-  Alumni: [],
+  Undergraduates: [
+    {
+      id: 'sumit-kumar',
+      slug: 'sumit-kumar',
+      name: 'Sumit Kumar',
+      group: 'Undergraduates',
+      role: 'Student Researcher',
+      photoPath: 'images/team/sumit.jpeg',
+      isPlaceholderPhoto: false,
+      links: {
+        googleScholar: 'https://scholar.google.com/citations?user=_ux26EkAAAAJ&hl=en',
+        linkedin: 'https://www.linkedin.com/in/sumitkumarbeniwal/',
+      },
+      publicationIds: [],
+    },
+  ],
+  Alumni: [
+    {
+      id: 'dwij-mehta',
+      slug: 'dwij-mehta',
+      name: 'Dwij Mehta',
+      group: 'Alumni',
+      role: 'Alumni',
+      photoPath: 'images/team/dwij.jpeg',
+      isPlaceholderPhoto: false,
+      links: {
+        googleScholar: 'https://scholar.google.com/citations?user=x0F5a-MAAAAJ&hl=en',
+        linkedin: 'https://www.linkedin.com/in/dwij-mehta/',
+        website: 'https://dwij2212.github.io/',
+      },
+      publicationIds: ['ldfacenet-2024', 'uav-critical-infrastructure-iotm-2022'],
+    },
+  ],
 };
 
 // ============================================================================

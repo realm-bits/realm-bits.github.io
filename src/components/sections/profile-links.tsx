@@ -1,4 +1,4 @@
-import { BookOpen } from 'lucide-react'
+import { BookOpen, Globe } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { Person } from '@/data/realmData'
 
@@ -12,7 +12,7 @@ function LinkedInIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 
 /**
- * Google Scholar and LinkedIn buttons for a person. Each button appears only
+ * Google Scholar, LinkedIn and website buttons for a person. Each button appears only
  * when that link is set in realmData. `compact` shows icons only.
  */
 export function ProfileLinks({ person, compact = false }: { person: Person; compact?: boolean }) {
@@ -26,6 +26,11 @@ export function ProfileLinks({ person, compact = false }: { person: Person; comp
       href: person.links.linkedin,
       label: 'LinkedIn',
       icon: <LinkedInIcon data-icon="inline-start" />,
+    },
+    person.links?.website && {
+      href: person.links.website,
+      label: 'Website',
+      icon: <Globe data-icon="inline-start" />,
     },
   ].filter((x): x is { href: string; label: string; icon: React.ReactElement } => Boolean(x))
 
