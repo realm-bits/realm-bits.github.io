@@ -1,7 +1,6 @@
-import { Award, ChevronDown, Mail } from 'lucide-react'
+import { Award, ChevronDown } from 'lucide-react'
 import { hasProfileLinks, ProfileLinks } from '@/components/sections/profile-links'
 import { Avatar } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
 import { BlockTitle, PageBody, PageHeader } from '@/components/ui/section-heading'
 import { people, type Person } from '@/data/realmData'
 import { GROUP_LABELS, GROUP_ORDER, principalInvestigator } from '@/lib/realm'
@@ -14,22 +13,10 @@ function PiCard({ pi }: { pi: Person }) {
   const m = pi.metrics
   return (
     <article className="grid grid-cols-1 gap-8 rounded-2xl border bg-card p-6 md:grid-cols-[auto_1fr] md:p-8">
-      <div className="flex flex-col items-start gap-4">
+      <div className="flex flex-col items-center gap-4 self-start">
         <Avatar name={pi.name} src={photoOf(pi)} className="size-32 text-3xl md:size-40" />
-        <div className="flex flex-wrap gap-2">
-          {pi.links?.email && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-full"
-              nativeButton={false}
-              render={<a href={`mailto:${pi.links.email}`} aria-label={`Email ${pi.name}`} />}
-            >
-              <Mail data-icon="inline-start" />
-              Email
-            </Button>
-          )}
-          <ProfileLinks person={pi} />
+        <div className="flex gap-2">
+          <ProfileLinks person={pi} compact iconSize="icon" />
         </div>
       </div>
 

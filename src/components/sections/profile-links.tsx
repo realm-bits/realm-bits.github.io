@@ -21,10 +21,18 @@ export function hasProfileLinks(person: Person): boolean {
 
 /**
  * Email, Google Scholar, LinkedIn and website buttons for a person. Each button
- * appears only when that link is set in realmData. `compact` shows icons only and
- * adds the email button; the full-size PI card has its own Email button.
+ * appears only when that link is set in realmData. `compact` shows icons only
+ * (with the label as a tooltip) and adds the email button; `iconSize` sets their size.
  */
-export function ProfileLinks({ person, compact = false }: { person: Person; compact?: boolean }) {
+export function ProfileLinks({
+  person,
+  compact = false,
+  iconSize = 'icon-sm',
+}: {
+  person: Person
+  compact?: boolean
+  iconSize?: 'icon-sm' | 'icon'
+}) {
   const l = person.links
   const items = [
     compact &&
@@ -64,7 +72,7 @@ export function ProfileLinks({ person, compact = false }: { person: Person; comp
     <Button
       key={item.label}
       variant="outline"
-      size={compact ? 'icon-sm' : 'sm'}
+      size={compact ? iconSize : 'sm'}
       className="rounded-full"
       nativeButton={false}
       render={
