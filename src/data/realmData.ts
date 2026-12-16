@@ -2452,11 +2452,11 @@ export const news: readonly NewsItem[] = [
   },
   {
     id: 'eacl-2026-industry-track-acceptance',
-    date: '2026',
-    title: 'Paper accepted at the EACL 2026 Industry Track',
+    date: '2026-03',
+    title: 'Paper accepted at the EACL 2026 Industry Track and presented in Rabat, Morocco',
     summary:
       'Aakash Trivedi, Aniket Upadhyay and co-authors describe a pipeline that pairs a supervised model with an LLM to find actionable suggestions in customer reviews.',
-    status: 'candidate',
+    status: 'published',
     relatedPublicationIds: ['hybrid-supervised-llm-suggestion-mining-2026'],
   },
   {
