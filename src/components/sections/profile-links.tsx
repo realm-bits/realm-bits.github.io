@@ -1,4 +1,4 @@
-import { BookOpen, Globe } from 'lucide-react'
+import { BookOpen, Globe, Mail } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { Person } from '@/data/realmData'
 
@@ -11,28 +11,52 @@ function LinkedInIcon(props: React.SVGProps<SVGSVGElement>) {
   )
 }
 
+type LinkItem = { href: string; label: string; ariaLabel: string; icon: React.ReactElement; external: boolean }
+
+/** True when a member card has at least one button to show. */
+export function hasProfileLinks(person: Person): boolean {
+  const l = person.links
+  return Boolean(l?.email || l?.googleScholar || l?.linkedin || l?.website)
+}
+
 /**
- * Google Scholar, LinkedIn and website buttons for a person. Each button appears only
- * when that link is set in realmData. `compact` shows icons only.
+ * Email, Google Scholar, LinkedIn and website buttons for a person. Each button
+ * appears only when that link is set in realmData. `compact` shows icons only and
+ * adds the email button; the full-size PI card has its own Email button.
  */
 export function ProfileLinks({ person, compact = false }: { person: Person; compact?: boolean }) {
+  const l = person.links
   const items = [
-    person.links?.googleScholar && {
-      href: person.links.googleScholar,
+    compact &&
+      l?.email && {
+        href: `mailto:${l.email}`,
+        label: 'Email',
+        ariaLabel: `Email ${person.name}`,
+        icon: <Mail data-icon="inline-start" />,
+        external: false,
+      },
+    l?.googleScholar && {
+      href: l.googleScholar,
       label: 'Google Scholar',
+      ariaLabel: `Google Scholar profile of ${person.name}`,
       icon: <BookOpen data-icon="inline-start" />,
+      external: true,
     },
-    person.links?.linkedin && {
-      href: person.links.linkedin,
+    l?.linkedin && {
+      href: l.linkedin,
       label: 'LinkedIn',
+      ariaLabel: `LinkedIn profile of ${person.name}`,
       icon: <LinkedInIcon data-icon="inline-start" />,
+      external: true,
     },
-    person.links?.website && {
-      href: person.links.website,
+    l?.website && {
+      href: l.website,
       label: 'Website',
+      ariaLabel: `Website of ${person.name}`,
       icon: <Globe data-icon="inline-start" />,
+      external: true,
     },
-  ].filter((x): x is { href: string; label: string; icon: React.ReactElement } => Boolean(x))
+  ].filter((x): x is LinkItem => Boolean(x))
 
   if (items.length === 0) return null
 
@@ -46,9 +70,8 @@ export function ProfileLinks({ person, compact = false }: { person: Person; comp
       render={
         <a
           href={item.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${item.label} profile of ${person.name}`}
+          {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          aria-label={item.ariaLabel}
           title={compact ? item.label : undefined}
         />
       }

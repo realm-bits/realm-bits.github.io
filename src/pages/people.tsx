@@ -1,5 +1,5 @@
 import { Award, ChevronDown, Mail } from 'lucide-react'
-import { ProfileLinks } from '@/components/sections/profile-links'
+import { hasProfileLinks, ProfileLinks } from '@/components/sections/profile-links'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { BlockTitle, PageBody, PageHeader } from '@/components/ui/section-heading'
@@ -131,7 +131,7 @@ export function PeoplePage() {
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <p className="text-lg font-medium leading-tight">{person.name}</p>
                     <p className="text-sm text-muted-foreground">{person.role}</p>
-                    {(person.links?.googleScholar || person.links?.linkedin || person.links?.website) && (
+                    {hasProfileLinks(person) && (
                       <div className="mt-1.5 flex gap-1.5">
                         <ProfileLinks person={person} compact />
                       </div>
