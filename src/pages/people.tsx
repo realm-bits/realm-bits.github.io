@@ -9,6 +9,11 @@ function photoOf(person: Person): string | null {
   return person.isPlaceholderPhoto ? null : person.photoPath
 }
 
+/** Moves people without a photo to the end of a group, keeping everyone else's order. */
+function withPhotosFirst(group: readonly Person[]): Person[] {
+  return [...group.filter((p) => photoOf(p) !== null), ...group.filter((p) => photoOf(p) === null)]
+}
+
 function PiCard({ pi }: { pi: Person }) {
   const m = pi.metrics
   return (
@@ -112,7 +117,7 @@ export function PeoplePage() {
               <span id={`group-${group}`}>{GROUP_LABELS[group]}</span>
             </BlockTitle>
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
-              {people[group].map((person) => (
+              {withPhotosFirst(people[group]).map((person) => (
                 <li key={person.id} className="flex items-center gap-4 rounded-2xl border bg-card p-4">
                   <Avatar name={person.name} src={photoOf(person)} className="size-16 text-lg" />
                   <div className="flex min-w-0 flex-col gap-0.5">
