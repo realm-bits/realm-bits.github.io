@@ -2203,11 +2203,15 @@ export const people: PeopleByGroup = {
     {
       id: 'kartikey-bhandari',
       slug: 'kartikey-bhandari',
-      name: 'Kartikey Bhandari',
+      name: 'Kartikey Singh Bhandari',
       group: 'PhD',
       role: 'PhD Student',
-      photoPath: null,
-      isPlaceholderPhoto: true,
+      photoPath: 'images/team/kartikey.jpeg',
+      isPlaceholderPhoto: false,
+      links: {
+        email: 'p20241006@pilani.bits-pilani.ac.in',
+        linkedin: 'https://www.linkedin.com/in/kartikeybhandari/',
+      },
       publicationIds: ['reviewsense-2026', 'gems-tmlr-2026', 'beyond-sentiment-2026', 'overlap-trust-region-2026'],
     },
     {
