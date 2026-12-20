@@ -15,7 +15,6 @@ import {
 } from '@/data/realmData'
 import { FORTHCOMING, inArea, venueShort, yearLabel } from '@/lib/realm'
 import { href } from '@/lib/router'
-import { terrainStore } from '@/lib/terrain-store'
 import { useCopy } from '@/lib/use-copy'
 import { cn } from '@/lib/utils'
 
@@ -175,16 +174,9 @@ export function PublicationsBrowser({ area: areaSlug, application: applicationPa
   const visible = expanded || hasFilters ? filtered : filtered.slice(0, INITIAL_VISIBLE)
   const hiddenCount = filtered.length - visible.length
 
-  // Keep the terrain in step: listed papers keep their pins, the hovered (or top) one pulses.
+  // The hovered (or linked, or top) paper gets the orange mark on its left edge.
   const activeId =
     (hoverId && filtered.some((p) => p.id === hoverId) ? hoverId : null) ?? focusId ?? filtered[0]?.id ?? null
-  useEffect(() => {
-    terrainStore.set({ visiblePubIds: new Set(filtered.map((p) => p.id)) })
-  }, [filtered])
-  useEffect(() => {
-    terrainStore.set({ activePubId: activeId })
-  }, [activeId])
-  useEffect(() => () => terrainStore.set({ visiblePubIds: null, activePubId: null }), [])
 
   const clearFilters = useCallback(() => {
     setQuery('')
@@ -214,7 +206,7 @@ export function PublicationsBrowser({ area: areaSlug, application: applicationPa
   useEffect(() => {
     if (!focusId) return
     const frame = requestAnimationFrame(() => {
-      document.getElementById(`pub-${focusId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      document.getElementById(`pub-${focusId}`)?.scrollIntoView({ behavior: 'instant', block: 'center' })
     })
     const timer = window.setTimeout(() => setFocusId(null), 2400)
     return () => {

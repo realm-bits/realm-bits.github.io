@@ -1,17 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/*
- * REALM design tokens — realm-3d edition.
- * One dark navy surface end to end (CONTOUR-style) so the WebGL terrain can sit behind
- * every section. Colours are REALM's own: hero navy, off-white, logo slate, brass accent,
- * and logo cyan for data highlights. Fonts are self-hosted via @fontsource-variable.
- */
-
-@custom-variant dark (&:is(.dark *));
-/* Styles that apply only in the light theme (html.light). */
-@custom-variant light (&:is(.light *));
-
 /* Base UI exposes open/closed state as data attributes (shadcn/tailwind.css variants). */
 @custom-variant data-open {
   &:where([data-state='open']),
@@ -27,33 +16,46 @@
   }
 }
 
-@theme inline {
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Newsreader Variable', ui-serif, Georgia, serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
+/*
+ * REALM design tokens — classic edition.
+ * A university-lab site with some polish: white and light-grey bands, REALM navy, the
+ * logo's orange as the one accent, Inter for all text, real photography in the hero.
+ * No dark mode, no 3D, no scroll effects; hover states are the only motion.
+ */
 
+@theme inline {
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  --font-serif: 'Newsreader Variable', Georgia, serif;
+  --font-mono: ui-monospace, Menlo, Consolas, 'Courier New', monospace;
+
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+  --color-accent-foreground: var(--accent-foreground);
   --color-signal: var(--signal);
   --color-hero: var(--hero);
   --color-hero-foreground: var(--hero-foreground);
   --color-hero-muted: var(--hero-muted);
   --color-hero-line: var(--hero-line);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-surface: var(--surface);
+  --color-link: var(--link);
 
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --radius-sm: calc(var(--radius) * 0.6);
@@ -63,93 +65,75 @@
   --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-/* .theme-dark re-declares the dark tokens on an element, so it stays dark in the light
-   theme too (used for the top bar). */
-:root,
-.theme-dark {
-  color-scheme: dark;
-
-  --hero: oklch(0.2 0.035 258);
-  --hero-foreground: oklch(0.97 0.005 250);
-  --hero-muted: oklch(0.76 0.028 250);
-  --hero-line: oklch(0.97 0.005 250 / 9%);
-
-  --background: oklch(0.2 0.035 258);
-  --foreground: oklch(0.97 0.005 250);
-  /* Translucent so the terrain reads through; .glass adds blur where it is worth it. */
-  --card: oklch(0.235 0.035 258);
-  --card-foreground: oklch(0.97 0.005 250);
-  --popover: oklch(0.235 0.035 258);
-  --popover-foreground: oklch(0.97 0.005 250);
-  /* Light pill on navy, as in CONTOUR (pill-bg / pill-fg). */
-  --primary: oklch(0.97 0.005 250);
-  --primary-foreground: oklch(0.2 0.035 258);
-  --secondary: oklch(0.97 0.005 250 / 7%);
-  --secondary-foreground: oklch(0.97 0.005 250);
-  --muted: oklch(0.97 0.005 250 / 7%);
-  /* Logo slate, lightened for comfortable reading on navy. */
-  --muted-foreground: oklch(0.82 0.022 250);
-  /* Orange from the REALM logo. */
-  --accent: oklch(0.74 0.15 58);
-  --accent-foreground: oklch(0.2 0.035 258);
-  /* Logo cyan, for contour lines and data highlights only. */
-  --signal: #00c4f0;
-  --destructive: oklch(0.72 0.16 27);
-  --border: oklch(0.97 0.005 250 / 12%);
-  --input: oklch(0.97 0.005 250 / 18%);
-  --ring: oklch(0.74 0.15 58);
-  --radius: 0.75rem;
-}
-
-/*
- * Light theme, chosen with the header toggle (html.light, saved in localStorage).
- * Same hues as the dark theme: navy text on an off-white surface, a deeper orange and
- * cyan so they keep enough contrast on white. The terrain re-reads these on change.
- */
-html.light {
+:root {
   color-scheme: light;
 
-  --hero: oklch(0.975 0.006 250);
-  --hero-foreground: oklch(0.22 0.035 258);
-  --hero-muted: oklch(0.45 0.03 255);
-  --hero-line: oklch(0.22 0.035 258 / 8%);
-
-  --background: oklch(0.975 0.006 250);
-  --foreground: oklch(0.22 0.035 258);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.035 258);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.035 258);
-  --primary: oklch(0.22 0.035 258);
-  --primary-foreground: oklch(0.98 0.005 250);
-  --secondary: oklch(0.22 0.035 258 / 6%);
-  --secondary-foreground: oklch(0.22 0.035 258);
-  --muted: oklch(0.22 0.035 258 / 6%);
-  --muted-foreground: oklch(0.45 0.03 255);
-  --accent: oklch(0.62 0.17 50);
-  --accent-foreground: oklch(1 0 0);
+  /* REALM navy and a lighter companion for gradients. */
+  --navy: #10264a;
+  --navy-2: #1c3d72;
+  /* Orange from the REALM logo: --accent is the shade dark enough for text on white,
+     --accent-bright the logo orange itself, for buttons and marks on navy. */
+  --accent: #b45d12;
+  --accent-bright: #e8862c;
+  --accent-foreground: #ffffff;
+  /* Navy panels (publication record, BibTeX, diagrams). */
+  --hero: #10264a;
+  --hero-foreground: #f5f7fa;
+  --hero-muted: #aab6c9;
+  --hero-line: rgb(255 255 255 / 0.12);
   --signal: #0083ad;
-  --destructive: oklch(0.55 0.2 27);
-  --border: oklch(0.22 0.035 258 / 14%);
-  --input: oklch(0.22 0.035 258 / 22%);
-  --ring: oklch(0.62 0.17 50);
+  --card: #ffffff;
+  --card-foreground: #172033;
+  --popover: #ffffff;
+  --popover-foreground: #172033;
+  --primary: #10264a;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(16 38 74 / 0.06);
+  --secondary-foreground: #172033;
+  --radius: 0.75rem;
+  --surface: #f3f5f8;
+  --link: #1d4f9a;
+
+  --background: #f6f8fb;
+  --foreground: #172033;
+  --muted: #eef1f5;
+  --muted-foreground: #586274;
+  --destructive: #b42318;
+  --border: #dde2ea;
+  --input: #b9c1cd;
+  --ring: #1d4f9a;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   html {
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.6;
+    font-feature-settings: 'cv11', 'ss01';
   }
-  section[id] {
-    scroll-margin-top: 5.5rem;
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.015em;
+    color: var(--navy);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  section[id],
+  li[id] {
+    scroll-margin-top: 6rem;
   }
   ::selection {
-    background: oklch(0.74 0.15 58 / 35%);
+    background: color-mix(in oklab, var(--accent-bright) 35%, transparent);
   }
 }
 
@@ -160,71 +144,178 @@ html.light {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
 
-@utility hero-grid {
-  background-image:
-    linear-gradient(to right, var(--hero-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--hero-line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 30%, transparent 100%);
-}
-
 @layer components {
-  /* Frosted panel over the terrain. Blur is dropped on small screens to save GPU time. */
-  .glass {
-    background: color-mix(in oklab, var(--background) 88%, transparent);
-    border: 1px solid var(--border);
-    -webkit-backdrop-filter: blur(12px) saturate(120%);
-    backdrop-filter: blur(12px) saturate(120%);
+  /* Underlined text link. */
+  .link {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--link) 40%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s;
   }
-  @media (max-width: 767px) {
-    .glass {
-      background: color-mix(in oklab, var(--background) 90%, transparent);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-  /* Text inside a .theme-dark element uses its own (dark-theme) foreground colour. */
-  .theme-dark {
-    color: var(--foreground);
-  }
-  /* In the light theme the dark top bar is made near-solid, so the terrain behind it and
-     the light page around it do not muddy the menu text. */
-  html.light .theme-dark .glass {
-    background: color-mix(in oklab, var(--background) 97%, transparent);
+  .link:hover {
+    text-decoration-color: var(--link);
   }
 
-  /* Dense reading sections: opaque enough to read, terrain still faintly visible. */
-  .reading-band {
-    background: color-mix(in oklab, var(--background) 84%, transparent);
+  /* Small uppercase label above headings ("RESEARCH", "LATEST NEWS"). */
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
   }
 
-  /* Reveal once on enter. Armed only when JS has confirmed motion is OK (html.motion-ok). */
-  .motion-ok [data-reveal] {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-    transition:
-      opacity 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms),
-      transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
+  /* Section heading with a short orange bar underneath. */
+  .section-heading {
+    font-size: 1.875rem;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--navy);
   }
-  .motion-ok [data-reveal].is-in {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* No-WebGL fallback: the campus photo returns to the hero; terrain-only chrome hides. */
-  .terrain-fallback {
-    display: none;
-  }
-  html[data-terrain='off'] .terrain-fallback {
+  .section-heading::after {
+    content: '';
     display: block;
+    width: 3rem;
+    height: 3px;
+    margin-top: 0.75rem;
+    background: var(--accent-bright);
   }
-  html:not([data-terrain='on']) .terrain-only {
-    display: none !important;
+
+  /* Smaller heading with a thin rule (year groups, people groups). */
+  .rule-heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .rule-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* White card with a soft shadow. */
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgb(16 38 74 / 0.05);
+    transition:
+      box-shadow 0.2s,
+      border-color 0.2s;
+  }
+  a.card:hover,
+  .card-hover:hover {
+    border-color: #c7cfdb;
+    box-shadow: 0 10px 28px -12px rgb(16 38 74 / 0.28);
+  }
+
+  /* Rectangular buttons. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 1.25rem;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      border-color 0.15s;
+  }
+  .btn-accent {
+    background: var(--accent-bright);
+    color: var(--navy);
+  }
+  .btn-accent:hover {
+    background: #f29a47;
+  }
+  .btn-light {
+    border: 1px solid rgb(255 255 255 / 0.7);
+    color: #fff;
+  }
+  .btn-light:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+  .btn-navy {
+    background: var(--navy);
+    color: #fff;
+  }
+  .btn-navy:hover {
+    background: var(--navy-2);
+  }
+  .btn-outline {
+    border: 1px solid var(--input);
+    color: var(--navy);
+    background: #fff;
+  }
+  .btn-outline:hover {
+    border-color: var(--navy);
+  }
+
+  /* Small outlined link chip for paper links (PDF, Paper, BibTeX). */
+  .mini-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: 1.75rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--navy);
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
+  }
+  .mini-btn:hover,
+  .mini-btn[aria-expanded='true'] {
+    border-color: var(--navy);
+    background: var(--surface);
+  }
+
+  /* BAIR-style text on solid blocks over a photo. */
+  .block-title {
+    display: inline;
+    background: var(--navy);
+    color: #fff;
+    padding: 0.05em 0.3em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .block-text {
+    display: inline;
+    background: #fff;
+    color: var(--navy);
+    padding: 0.3em 0.55em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Bulleted list. */
+  .plain-list {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .plain-list > li::marker {
+    color: var(--accent-bright);
+  }
+  .plain-list > li + li {
+    margin-top: 0.4rem;
   }
 }

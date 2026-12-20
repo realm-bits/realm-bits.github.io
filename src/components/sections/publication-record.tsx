@@ -73,7 +73,7 @@ export function PublicationRecord() {
             href={pi.links.googleScholar}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1 self-start text-sm text-accent hover:underline hover:underline-offset-4"
+            className="group inline-flex items-center gap-1 self-start text-sm text-accent-bright hover:underline hover:underline-offset-4"
           >
             Google Scholar profile
             <ArrowUpRight

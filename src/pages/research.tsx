@@ -8,10 +8,8 @@ import { href, paperHref } from '@/lib/router'
 import { cn } from '@/lib/utils'
 
 /**
- * Research areas, laid out as in the first 3D design: a list of areas on the left and a
- * panel on the right with the selected area's diagram, topics, papers and projects.
- * Cards and panel are solid so the text stays readable; the terrain only shows in the
- * margin on the right.
+ * Research areas: a list of areas on the left and a panel on the right with the
+ * selected area's diagram, topics, papers and projects.
  */
 export function ResearchPage({ area }: { area: string | null }) {
   const [activeId, setActiveId] = useState(() => (researchPillars.find((p) => p.slug === area) ?? researchPillars[0]).id)
@@ -23,7 +21,7 @@ export function ResearchPage({ area }: { area: string | null }) {
     const match = researchPillars.find((p) => p.slug === area)
     if (!match) return
     setActiveId(match.id)
-    const frame = requestAnimationFrame(() => listRef.current?.scrollIntoView({ block: 'start' }))
+    const frame = requestAnimationFrame(() => listRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' }))
     return () => cancelAnimationFrame(frame)
   }, [area])
 
@@ -60,12 +58,8 @@ export function ResearchPage({ area }: { area: string | null }) {
       <PageHeader title="Research" />
       <div className="relative isolate">
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-background lg:bg-transparent lg:bg-[linear-gradient(90deg,var(--background)_0%,var(--background)_46%,color-mix(in_oklab,var(--background)_70%,transparent)_70%,color-mix(in_oklab,var(--background)_45%,transparent)_100%)]"
-        />
-        <div
           ref={listRef}
-          className="mx-auto grid max-w-6xl scroll-mt-24 grid-cols-1 items-start gap-10 px-6 pt-4 pb-24 lg:grid-cols-[5fr_6fr] lg:gap-12"
+          className="mx-auto grid max-w-6xl scroll-mt-24 grid-cols-1 items-start gap-10 px-5 pt-12 pb-24 md:px-8 lg:grid-cols-[5fr_6fr] lg:gap-12"
         >
           <div className="flex flex-col gap-3">
             <h2 className="px-1 text-sm text-muted-foreground">Research areas</h2>
@@ -111,7 +105,7 @@ export function ResearchPage({ area }: { area: string | null }) {
           <div
             id="area-detail"
             ref={panelRef}
-            className="flex scroll-mt-24 flex-col gap-6 rounded-3xl border bg-card p-4 shadow-xl shadow-black/30 md:p-6 lg:sticky lg:top-28"
+            className="flex scroll-mt-24 flex-col gap-6 rounded-3xl border bg-card p-4 shadow-[0_18px_40px_-22px_rgb(16_38_74/0.35)] md:p-6 lg:sticky lg:top-28"
           >
             <PillarDiagram key={active.id} tag={active.tag} className="hidden animate-in fade-in duration-500 sm:block" />
 
